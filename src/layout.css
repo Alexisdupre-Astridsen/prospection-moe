@@ -23,3 +23,35 @@ body.modal-open{overflow:hidden}
 .ps-k{position:relative}.ps-k>.tag{position:absolute;top:10px;right:10px}
 .rs-l{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
 .ps-k a{color:var(--kaki);font-weight:600}
+/* téléphone : lecture rapide et appel en un geste */
+body.gh .row:has(#clu){display:none}
+@media (max-width:700px){
+ .top{padding:14px 16px 0}.top-in{align-items:center}h1{font-size:28px}
+ .sync #sync-t,.sync #b-boond{display:none}.who b{font-size:14px}
+ .tabs-in{overflow-x:auto;scrollbar-width:none}.tab{padding:11px 14px;font-size:15px}
+ main{padding:16px 14px 90px}
+ .legend{font-size:13px;gap:6px 14px;margin-bottom:10px}
+ .obj-h{flex-wrap:wrap;gap:8px}.obj-h h2{font-size:21px}
+ .sec-ia,.sec-bm{padding-left:10px}
+ .pv-card,.pv-me{padding:14px}.pv-b .btn{flex:1 1 calc(50% - 8px);justify-content:center;min-height:44px}
+ .pv-me .num{font-size:34px}
+ .au-grid,.hm-g3{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px}
+ .hm-k{padding:12px 12px 12px 14px}.hm-k .num{font-size:28px}.hm-k .sub{font-size:12px}.hm-k .tag{top:8px;right:8px}
+ .ps-g{grid-template-columns:1fr!important}.ps-k[style*="span 2"]{grid-column:auto!important}
+ .view.as-modal{inset:0;border-radius:0;padding:0 12px 40px}
+ .md-bar{padding:10px 0}.md-t{font-size:17px}.md-x{min-height:40px}
+ .sheet-in{width:100%}
+ #sh-b>p.note:first-child{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:13px}
+ .sv-funnel{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px}.sv-step{flex:0 0 112px;scroll-snap-align:start}
+ .sv-wrap{overflow:visible;background:none;border:0}
+ .sv-t.stack td{border:0!important}.sv-t.stack tbody tr{background:var(--panel);border:1px solid var(--line);border-radius:12px;margin-bottom:10px;padding:10px 12px}
+ .stack tr{background:var(--panel);border:1px solid var(--line);border-radius:12px;margin-bottom:10px;padding:10px 12px!important}
+ .stack td{padding-inline-start:6.2em}.stack td::before{width:5.8em;margin-inline-start:-6.2em}
+ .stack td:first-child{padding-inline-start:0;font-size:16px;font-weight:700}.stack td:first-child::before{display:none}
+ .stack td:has(a[href^="tel:"]){padding-inline-start:0;padding-block:8px}.stack td:has(a[href^="tel:"])::before{display:none}
+ a[href^="tel:"]{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 20px;margin:2px 0;border-radius:24px;background:var(--kaki);color:var(--bg)!important;font-weight:700;font-size:16px;text-decoration:none;white-space:nowrap}
+ a[href^="tel:"]::before{content:"Appeler";font-weight:800;padding-right:8px;border-right:1px solid currentColor;opacity:.9}
+ .sv-call{font-size:0!important;margin-left:0!important}.sv-call::before{font-size:16px;border-right:0!important;padding-right:0!important}
+ td:has(.sv-tel){white-space:normal}.sv-tel{font-size:15px!important;min-height:40px;border-color:var(--line)!important;margin-bottom:6px}
+ .stack select,.stack input,.stack textarea{min-height:42px;font-size:15px;width:100%}
+}

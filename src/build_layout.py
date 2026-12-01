@@ -25,3 +25,4 @@ rep("""  $('#hm-ret').innerHTML=[k(fmt(todo),'À répondre','réponses qui atten
 """  {const nT=((AU&&AU.state&&AU.state.aTraiter)||[]).length;
   $('#hm-ret').innerHTML=[k(fmt(todo),'À répondre','réponses qui attendent ta réponse',{go:'reponses',alert:todo>0,who:'bm'}),k(fmt(nW),'Attente retour','tu as répondu, on attend leur retour',{go:'reponses',who:'bm'}),k(fmt(nT),'Points remontés par l\\'IA','rendez-vous, questions, validations à faire',{go:'todo',alert:nT>0,who:'bm'})].join('');
   const ri=$('#hm-ret-i');if(ri)ri.innerHTML=`<span class="tag ia">IA</span>Pour info : ${fmt(tr)} transférés automatiquement (${fmt(s.rep_transfert||0)} remerciements, ${fmt(s.redir||0)} remplaçants) · ${fmt(bnc)} non remis, adresses écartées`}}""")
+rep('<div class="sv-wrap"><table class="sv-t">','<div class="sv-wrap"><table class="sv-t stack">')
