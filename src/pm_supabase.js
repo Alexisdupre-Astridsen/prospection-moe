@@ -112,23 +112,26 @@ function drawRefsEq(){const h=$('#rf-host');if(!h||h.contains(document.activeEle
 /* ---------- Accueil : prospects de l'équipe ---------- */
 async function loadStatsEq(){try{const{data,error}=await sb.rpc('stats_equipe');if(!error){STATS_EQ=data||[];if(VIEW==='auto')drawEqKpi();if(VIEW==='equipe')drawEquipe()}}catch(e){}}
 function eqSoon(){clearTimeout(eqSoon.t);eqSoon.t=setTimeout(loadStatsEq,4000)}
-function drawEqKpi(){const el=$('#hm-eq');if(!el)return;const T=STATS_EQ;
- const k=(n,lab,sub,o={})=>{const a=o.go?`data-tab-go="${o.go}"`:o.det?`data-det="${o.det}"`:'';const tag=o.who?`<span class="tag ${o.who}">${o.who==='ia'?'IA':'À toi'}</span>`:'';
-  return`<${a?`button type="button" ${a}`:'div'} class="hm-k${a?' go':''}${o.alert?' alert':''}${o.who?' w-'+o.who:''}">${tag}<span class="num">${n}</span><span class="lab">${esc(lab)}</span><span class="sub">${esc(sub)}</span></${a?'button':'div'}>`};
- const L=allContacts(),miens=L.filter(c=>c.email).length,pous=L.filter(c=>c.pushAt).length,tp=L.filter(toPush).length;
- let CO=[];try{CO=L.filter(c=>callOpen(c))}catch(e){}const COt=CO.filter(c=>c.tel||c.tel2).length;
- const nB=(BES||[]).filter(besOpen).length,nBs=(BES||[]).filter(b=>besOpen(b)&&!b.etape).length;
- const nPl=[...SOCS.values()].filter(d=>d&&d.ref&&(d.ref.statut||d.ref.portail)).length,nOff=(OFF||[]).filter(offOpen).length;
- const tiles=[];
- if(T){const tot=T.reduce((a,r)=>a+(+r.prospects||0),0),totP=T.reduce((a,r)=>a+(+r.pousses||0),0),socs=T.reduce((a,r)=>a+(+r.societes||0),0);
-  tiles.push(k(fmt(tot),'Prospects de l\'équipe',`${pl(socs,'société')} · ${fmt(totP)} poussés`,IS_ADMIN?{go:'equipe'}:{}))}
- tiles.push(k(fmt(miens),'Mes prospects',`${fmt(pous)} poussés · ${fmt(tp)} à pousser · ouvrir la liste`,{go:'suivi'}),
-  k(fmt(CO.length),'Calls à passer',`${fmt(COt)} avec numéro · ouvrir la liste d'appels`,{det:'calls',who:'bm',alert:CO.length>0}),
-  k(fmt(nB),'Besoins en cours',nBs?`${fmt(nBs)} sans étape choisie`:'ouvrir le tableau des besoins',{go:'besoins',who:'bm'}),
-  k(fmt(nPl),'Plateformes achats','référencements suivis · portails',{go:'plateformes',who:'bm'}),
-  k(fmt(nOff),'Veille : offres repérées','missions où proposer un consultant',{go:'cons'}));
- if(T)tiles.push(...T.filter(r=>r.email!==ME).map(r=>k(fmt(+r.prospects||0),[r.prenom,r.nom].filter(Boolean).join(' ')||r.email,`${pl(+r.societes||0,'société')} · ${fmt(+r.pousses||0)} poussés`)));
- el.innerHTML=tiles.join('')}
+function drawEqKpi(){const el=$('#hm-eq');if(!el||el.contains(document.activeElement))return;const T=STATS_EQ,E=S.etoffer||{},P=S.profil||{};
+ const L=allContacts().filter(c=>c.email&&!c.excl),n=f=>{try{return L.filter(f).length}catch(e){return 0}};
+ const st=[['Pas encore contactés',n(toPush)],['Push envoyés',n(c=>c.pushAt)],['Relancés',n(c=>c.relAt)],['À appeler',n(c=>callOpen(c))],['RDV',n(c=>isRdv(c))],['Non remis',n(c=>c.bounceAt)]];
+ const tot=T?T.reduce((a,r)=>a+(+r.prospects||0),0):null,nOff=(OFF||[]).filter(offOpen).length;
+ const fonc=String(E.fonctions||'').split(',').map(x=>x.trim()).filter(Boolean);
+ el.innerHTML=`<div class="pv-card"><h3>Veille de marché</h3><dl>
+   <dt>Secteur</dt><dd>${esc(P.secteur||'à choisir dans ton profil')}</dd>
+   <dt>Cibles</dt><dd>${fonc.length?esc(fonc.slice(0,3).join(', '))+(fonc.length>3?` et ${fonc.length-3} autres`:''):'à définir'}</dd>
+   <dt>Zone</dt><dd>${E.cp?esc(E.cp)+(E.rayon?' · '+esc(E.rayon)+' km':''):'France'}</dd>
+   <dt>Offres repérées</dt><dd>${fmt(nOff)} à exploiter</dd></dl>
+  <div class="pv-b"><button class="btn sm" data-set-go="etoffer">Paramétrer la veille</button><button class="btn sm" id="pv-veille">Éditer la veille</button><button class="btn sm gold" id="pv-etoffer">Étoffer la liste</button><button class="btn sm" data-set-go="profil">Paramétrer mon profil</button></div></div>
+ <button type="button" class="pv-me" data-tab-go="suivi"><span class="num">${fmt(L.length)}</span><span class="lab">Mes prospects</span>
+  <span class="pv-steps">${st.map(([l,v])=>`<span>${esc(l)}<b>${fmt(v)}</b></span>`).join('')}</span>
+  <span class="sub">${tot!=null?`Équipe : ${fmt(tot)} prospects · `:''}ouvrir le tableau de suivi</span></button>`;
+ $('#pv-veille').onclick=()=>{setView('cons');setTimeout(()=>{const t=$('#off-t');if(t)t.scrollIntoView({block:'start'})},120)};
+ $('#pv-etoffer').onclick=demanderEtoffer}
+async function demanderEtoffer(){const id=new Date().toISOString().replace(/[:.]/g,'-')+'-etoffer';
+ if((ORDRES||[]).some(o=>o.type==='etoffer'&&o.statut==='a_faire'))return toast('Une demande est déjà en attente : l\'IA étoffera la liste à la prochaine vague');
+ try{await dbRetry(()=>db.doc('ordres/'+id).set({type:'etoffer',statut:'a_faire',creeLe:new Date().toISOString(),nb:+(S.etoffer&&S.etoffer.nb)||50,secteur:(S.profil||{}).secteur||'',par:ME}));toast('Demande envoyée : l\'IA étoffera ta liste à la prochaine vague',6000)}
+ catch(e){toast('Demande non envoyée : '+errMsg(e),6000)}}
 
 /* ---------- onglet Équipe (admins) : profils et attribution des comptes ---------- */
 async function loadEquipe(){const[a,b,c]=await Promise.all([sb.rpc('societes_equipe'),sb.rpc('acces_crees'),sb.from('profils').select('*').order('prenom')]);

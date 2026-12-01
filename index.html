@@ -289,6 +289,19 @@ body.modal-open{overflow:hidden}
 .legend{display:flex;gap:10px 22px;flex-wrap:wrap;align-items:center;font-size:14px;color:var(--mute);margin:0 0 16px}
 .sec-ia{border-left:4px solid var(--kaki);padding-left:14px}.sec-bm{border-left:4px solid var(--gold);padding-left:14px}
 .note a{color:var(--kaki);font-weight:600;text-decoration:underline;text-underline-offset:2px}
+.pv-g{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px}
+@media (max-width:760px){.pv-g{grid-template-columns:1fr}}
+.pv-card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:10px}
+.pv-card h3{margin:0;font-size:17px}.pv-card dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:14px}.pv-card dt{color:var(--mute)}.pv-card dd{margin:0}
+.pv-b{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto}
+.pv-me{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--kaki);border-radius:14px;padding:16px 18px;text-align:left;font:inherit;color:inherit;cursor:pointer;display:flex;flex-direction:column;gap:8px}
+.pv-me:hover{border-color:var(--kaki)}.pv-me .num{font-size:40px;font-weight:800;line-height:1}.pv-me .lab{font-weight:700;font-size:17px}
+.pv-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.pv-steps span{background:var(--soft);border-radius:8px;padding:6px 8px;font-size:13px}.pv-steps b{display:block;font-size:17px}
+.hm-g3{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.info-l{margin:10px 0 0;font-size:14px;color:var(--mute)}.info-l .tag{margin-right:6px}
+.ps-k{position:relative}.ps-k>.tag{position:absolute;top:10px;right:10px}
+.rs-l{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.ps-k a{color:var(--kaki);font-weight:600}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -327,14 +340,13 @@ body.modal-open{overflow:hidden}
   <!-- ===== Synthèse ===== -->
   <section class="view" id="v-auto" role="tabpanel" aria-labelledby="t-auto" hidden>
   <div class="legend"><span><span class="tag bm">À toi</span> action à faire par le BM</span><span><span class="tag ia">IA</span> fait par l'IA : clique pour régler le mail, les pièces jointes, la cadence</span></div>
-  <section class="obj" aria-labelledby="hm-eq-t"><div class="obj-h"><h2 id="hm-eq-t">Prospects et veille de marché</h2><div class="row" style="margin:0"><button class="btn sm" data-tab-go="suivi">Liste des prospects</button><label class="btn sm">Importer une liste<input type="file" id="imp1" accept=".xlsx,.xls,.csv" hidden></label></div></div><div id="hm-eq" class="hm-g4"></div>
-   <p class="note" style="margin:10px 0 0">Listes détaillées : <a href="#" data-tab-go="offre">push de l'offre</a> · <a href="#" data-tab-go="ref">référencement</a> · <a href="#" data-tab-go="cons">consultants et DT</a> · <a href="#" data-tab-go="synthese">statistiques par semaine</a></p></section>
+  <section class="obj" aria-labelledby="hm-eq-t"><div class="obj-h"><h2 id="hm-eq-t">Prospects et veille de marché</h2></div><div id="hm-eq" class="pv-g"></div></section>
   <section class="obj sec-ia" aria-labelledby="hm-k-t"><div class="obj-h"><h2 id="hm-k-t">Envois de l'IA cette semaine <span class="tag ia">IA</span> <span class="mute" id="hm-w" style="font-size:15px;font-weight:500"></span></h2><button class="btn sm" data-tab-go="reglages">Cadence et journal</button></div><div id="au-top" class="au-head"><span>Chargement…</span></div><div id="hm-kpi" class="au-grid" style="margin-top:12px"></div></section>
-  <section class="obj" aria-labelledby="hm-r-t"><div class="obj-h"><h2 id="hm-r-t">Retour des pushs</h2><button class="btn sm" data-tab-go="reponses">Ouvrir les réponses</button></div><div id="hm-ret" class="hm-g4"></div></section>
-  <section class="obj" aria-labelledby="hm-p-t"><div class="obj-h"><h2 id="hm-p-t">Statistiques personnelles <span class="mute" id="hm-pw" style="font-size:15px;font-weight:500"></span></h2><span class="mute" style="font-size:13px">Calculé à partir des calls, des réponses et des besoins</span></div><div id="hm-perso"></div></section>
-  <section class="obj sec-bm" aria-labelledby="au-todo-t"><div class="obj-h"><h2 id="au-todo-t">À traiter par toi <span class="tag bm">À toi</span> <span id="au-todo-n"></span></h2></div><div id="au-todo" class="au-todo"></div><div id="hm-rep" style="margin-top:14px"></div></section>
-  <section class="obj sec-bm" aria-labelledby="hm-b-t"><div class="obj-h"><h2 id="hm-b-t">Besoins : actions chez nous <span class="tag bm">À toi</span></h2><button class="btn sm" data-tab-go="besoins">Ouvrir le tableau</button></div><div id="hm-bes"></div></section>
+  <section class="obj" aria-labelledby="hm-r-t"><div class="obj-h"><h2 id="hm-r-t">Retour des pushs</h2><button class="btn sm" data-tab-go="reponses">Ouvrir les réponses</button></div><div id="hm-ret" class="hm-g3"></div><p class="info-l" id="hm-ret-i"></p></section>
+  <section class="obj sec-bm" aria-labelledby="hm-p-t"><div class="obj-h"><h2 id="hm-p-t">Prendre le relais <span class="tag bm">À toi</span> <span class="mute" id="hm-pw" style="font-size:15px;font-weight:500"></span></h2></div><div id="hm-perso"></div></section>
+  <div hidden><div id="hm-rep"></div><div id="hm-bes"></div></div>
 </section>
+<section class="view" id="v-todo" role="tabpanel" hidden><section class="obj"><div class="obj-h"><h2>Points remontés par l'IA <span id="au-todo-n"></span></h2></div><p class="note">Les réponses qui demandent ton intervention : rendez-vous, questions, validations Mailinblack, envois en échec.</p><div id="au-todo" class="au-todo"></div></section></section>
 <section class="view" id="v-suivi" role="tabpanel" aria-labelledby="t-suivi" hidden>
   <div class="obj-h"><h2>Suivi de la prospection</h2></div>
   <div class="sv-funnel" id="sv-fun"></div>
@@ -2258,7 +2270,7 @@ const rdvSrc=c=>c.callStat==='rdv'?'Call':(c.repType==='rdv'||c.retour==='rdv')?
 function drawPersoRdv(){const{rdv}=persoData();
  B().innerHTML=`<p class="note">RDV obtenus depuis lundi : réponses aux mails classées « RDV » et calls passés au statut « RDV obtenu ». Le nombre change dès qu'un statut change.</p>${rdv.length?`<table class="stack"><thead><tr><th>Société</th><th>Contact</th><th>Origine</th><th>Date</th><th>Note</th></tr></thead><tbody>${rdv.map(c=>`<tr><td data-l="Société">${esc(c.soc||'')}</td><td data-l="Contact">${esc(cName(c))}</td><td data-l="Origine">${rdvSrc(c)}</td><td data-l="Date">${fdate(c.rdvAt||c.repAt||c.callAt)}</td><td data-l="Note">${esc(c.callNote||c.repSum||'')}</td></tr>`).join('')}</tbody></table>`:'<p class="note">Aucun RDV depuis lundi.</p>'}
  <div class="row" style="margin-top:12px"><button class="btn sm" data-det="calls">Ouvrir le suivi des calls</button><button class="btn sm" data-det="rep-rdv">Voir les réponses RDV</button></div>`}
-function drawPerso(){const el=$('#hm-perso');if(!el)return;const{calls,rdv,bes}=persoData();
+function drawPerso0(){const el=$('#hm-perso');if(!el)return;const{calls,rdv,bes}=persoData();
  const w=$('#hm-pw');if(w)w.textContent='· semaine du '+new Date(weekStart()).toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit'});
  const tot=PS_B.reduce((n,[f])=>n+bes[f].length,0),nOpen=BES.filter(besOpen).length,nSans=BES.filter(b=>besOpen(b)&&!b.etape).length;
  const fromM=rdv.filter(c=>rdvSrc(c)==='Réponse au mail').length;
@@ -2275,8 +2287,9 @@ function drawHome(){drawEqKpi();const el=$('#hm-kpi');if(!el||!AU)return;const{s
  const k=(n,lab,sub,o={})=>{const a=o.go?`data-tab-go="${o.go}"`:o.set?`data-set-go="${o.set}"`:o.det?`data-det="${o.det}"`:'',tag=o.who?`<span class="tag ${o.who}">${o.who==='ia'?'IA':'À toi'}</span>`:'';return`<${a?`button type="button" ${a}`:'div'} class="hm-k${a?' go':''}${o.alert?' alert':''}${o.who?' w-'+o.who:''}">${tag}<span class="num">${n}</span><span class="lab">${esc(lab)}</span><span class="sub">${esc(sub)}</span></${a?'button':'div'}>`};
  el.innerHTML=[k(fmt(s.push||0),'Push envoyés',`objectif ${fmt(obj)} · ${Math.round(100*(s.push||0)/Math.max(1,obj))} % · régler le mail et les PJ`,{set:'push',who:'ia'}),k(fmt(rel),'Relances',`push ${fmt(s.relance||0)} · réf. ${fmt(s.relance_ref||0)} · DT ${fmt(s.relance_cons||0)} · régler`,{set:'relance',who:'ia'}),k(fmt(s.ref||0),'Demandes de référencement','régler le mail de référencement',{set:'push',who:'ia'}),k(fmt(s.cons||0),'Push consultants (DT)','régler le mail et les DT',{set:'cons',who:'ia'})].join('');
  {const nW=L.filter(c=>rlKind(c,A)==='wait').length,tr=(s.rep_transfert||0)+(s.redir||0);
-  $('#hm-ret').innerHTML=[k(fmt(todo),'À répondre','réponses qui attendent ta réponse',{go:'reponses',alert:todo>0,who:'bm'}),k(fmt(nW),'Attente retour','tu as répondu, on attend leur retour',{go:'reponses',who:'bm'}),
-   k(fmt(tr),'Transférés automatiquement',`${fmt(s.rep_transfert||0)} remerciements · ${fmt(s.redir||0)} remplaçants`,{who:'ia'}),k(fmt(bnc),'Non remis','adresses écartées automatiquement',{alert:bnc>0,who:'ia'})].join('')}
+  {const nT=((AU&&AU.state&&AU.state.aTraiter)||[]).length;
+  $('#hm-ret').innerHTML=[k(fmt(todo),'À répondre','réponses qui attendent ta réponse',{go:'reponses',alert:todo>0,who:'bm'}),k(fmt(nW),'Attente retour','tu as répondu, on attend leur retour',{go:'reponses',who:'bm'}),k(fmt(nT),'Points remontés par l\'IA','rendez-vous, questions, validations à faire',{go:'todo',alert:nT>0,who:'bm'})].join('');
+  const ri=$('#hm-ret-i');if(ri)ri.innerHTML=`<span class="tag ia">IA</span>Pour info : ${fmt(tr)} transférés automatiquement (${fmt(s.rep_transfert||0)} remerciements, ${fmt(s.redir||0)} remplaçants) · ${fmt(bnc)} non remis, adresses écartées`}}
  drawPerso();
  const R=L.filter(toAnswer).sort((a,b)=>ts(b.repLast||b.repAt)-ts(a.repLast||a.repAt));const h=$('#hm-rep');
  h.innerHTML=R.length?`<h3 style="margin:6px 0 8px;font-size:17px">Réponses en attente de ta réponse · ${fmt(R.length)}</h3><div class="rl-list">${R.slice(0,8).map(c=>rlRow(c,A,true)).join('')}</div>${R.length>8?`<div class="row" style="margin-top:8px"><button class="btn sm" data-tab-go="reponses">Voir les ${fmt(R.length)} réponses</button></div>`:''}`
@@ -2410,23 +2423,26 @@ function drawRefsEq(){const h=$('#rf-host');if(!h||h.contains(document.activeEle
 /* ---------- Accueil : prospects de l'équipe ---------- */
 async function loadStatsEq(){try{const{data,error}=await sb.rpc('stats_equipe');if(!error){STATS_EQ=data||[];if(VIEW==='auto')drawEqKpi();if(VIEW==='equipe')drawEquipe()}}catch(e){}}
 function eqSoon(){clearTimeout(eqSoon.t);eqSoon.t=setTimeout(loadStatsEq,4000)}
-function drawEqKpi(){const el=$('#hm-eq');if(!el)return;const T=STATS_EQ;
- const k=(n,lab,sub,o={})=>{const a=o.go?`data-tab-go="${o.go}"`:o.det?`data-det="${o.det}"`:'';const tag=o.who?`<span class="tag ${o.who}">${o.who==='ia'?'IA':'À toi'}</span>`:'';
-  return`<${a?`button type="button" ${a}`:'div'} class="hm-k${a?' go':''}${o.alert?' alert':''}${o.who?' w-'+o.who:''}">${tag}<span class="num">${n}</span><span class="lab">${esc(lab)}</span><span class="sub">${esc(sub)}</span></${a?'button':'div'}>`};
- const L=allContacts(),miens=L.filter(c=>c.email).length,pous=L.filter(c=>c.pushAt).length,tp=L.filter(toPush).length;
- let CO=[];try{CO=L.filter(c=>callOpen(c))}catch(e){}const COt=CO.filter(c=>c.tel||c.tel2).length;
- const nB=(BES||[]).filter(besOpen).length,nBs=(BES||[]).filter(b=>besOpen(b)&&!b.etape).length;
- const nPl=[...SOCS.values()].filter(d=>d&&d.ref&&(d.ref.statut||d.ref.portail)).length,nOff=(OFF||[]).filter(offOpen).length;
- const tiles=[];
- if(T){const tot=T.reduce((a,r)=>a+(+r.prospects||0),0),totP=T.reduce((a,r)=>a+(+r.pousses||0),0),socs=T.reduce((a,r)=>a+(+r.societes||0),0);
-  tiles.push(k(fmt(tot),'Prospects de l\'équipe',`${pl(socs,'société')} · ${fmt(totP)} poussés`,IS_ADMIN?{go:'equipe'}:{}))}
- tiles.push(k(fmt(miens),'Mes prospects',`${fmt(pous)} poussés · ${fmt(tp)} à pousser · ouvrir la liste`,{go:'suivi'}),
-  k(fmt(CO.length),'Calls à passer',`${fmt(COt)} avec numéro · ouvrir la liste d'appels`,{det:'calls',who:'bm',alert:CO.length>0}),
-  k(fmt(nB),'Besoins en cours',nBs?`${fmt(nBs)} sans étape choisie`:'ouvrir le tableau des besoins',{go:'besoins',who:'bm'}),
-  k(fmt(nPl),'Plateformes achats','référencements suivis · portails',{go:'plateformes',who:'bm'}),
-  k(fmt(nOff),'Veille : offres repérées','missions où proposer un consultant',{go:'cons'}));
- if(T)tiles.push(...T.filter(r=>r.email!==ME).map(r=>k(fmt(+r.prospects||0),[r.prenom,r.nom].filter(Boolean).join(' ')||r.email,`${pl(+r.societes||0,'société')} · ${fmt(+r.pousses||0)} poussés`)));
- el.innerHTML=tiles.join('')}
+function drawEqKpi(){const el=$('#hm-eq');if(!el||el.contains(document.activeElement))return;const T=STATS_EQ,E=S.etoffer||{},P=S.profil||{};
+ const L=allContacts().filter(c=>c.email&&!c.excl),n=f=>{try{return L.filter(f).length}catch(e){return 0}};
+ const st=[['Pas encore contactés',n(toPush)],['Push envoyés',n(c=>c.pushAt)],['Relancés',n(c=>c.relAt)],['À appeler',n(c=>callOpen(c))],['RDV',n(c=>isRdv(c))],['Non remis',n(c=>c.bounceAt)]];
+ const tot=T?T.reduce((a,r)=>a+(+r.prospects||0),0):null,nOff=(OFF||[]).filter(offOpen).length;
+ const fonc=String(E.fonctions||'').split(',').map(x=>x.trim()).filter(Boolean);
+ el.innerHTML=`<div class="pv-card"><h3>Veille de marché</h3><dl>
+   <dt>Secteur</dt><dd>${esc(P.secteur||'à choisir dans ton profil')}</dd>
+   <dt>Cibles</dt><dd>${fonc.length?esc(fonc.slice(0,3).join(', '))+(fonc.length>3?` et ${fonc.length-3} autres`:''):'à définir'}</dd>
+   <dt>Zone</dt><dd>${E.cp?esc(E.cp)+(E.rayon?' · '+esc(E.rayon)+' km':''):'France'}</dd>
+   <dt>Offres repérées</dt><dd>${fmt(nOff)} à exploiter</dd></dl>
+  <div class="pv-b"><button class="btn sm" data-set-go="etoffer">Paramétrer la veille</button><button class="btn sm" id="pv-veille">Éditer la veille</button><button class="btn sm gold" id="pv-etoffer">Étoffer la liste</button><button class="btn sm" data-set-go="profil">Paramétrer mon profil</button></div></div>
+ <button type="button" class="pv-me" data-tab-go="suivi"><span class="num">${fmt(L.length)}</span><span class="lab">Mes prospects</span>
+  <span class="pv-steps">${st.map(([l,v])=>`<span>${esc(l)}<b>${fmt(v)}</b></span>`).join('')}</span>
+  <span class="sub">${tot!=null?`Équipe : ${fmt(tot)} prospects · `:''}ouvrir le tableau de suivi</span></button>`;
+ $('#pv-veille').onclick=()=>{setView('cons');setTimeout(()=>{const t=$('#off-t');if(t)t.scrollIntoView({block:'start'})},120)};
+ $('#pv-etoffer').onclick=demanderEtoffer}
+async function demanderEtoffer(){const id=new Date().toISOString().replace(/[:.]/g,'-')+'-etoffer';
+ if((ORDRES||[]).some(o=>o.type==='etoffer'&&o.statut==='a_faire'))return toast('Une demande est déjà en attente : l\'IA étoffera la liste à la prochaine vague');
+ try{await dbRetry(()=>db.doc('ordres/'+id).set({type:'etoffer',statut:'a_faire',creeLe:new Date().toISOString(),nb:+(S.etoffer&&S.etoffer.nb)||50,secteur:(S.profil||{}).secteur||'',par:ME}));toast('Demande envoyée : l\'IA étoffera ta liste à la prochaine vague',6000)}
+ catch(e){toast('Demande non envoyée : '+errMsg(e),6000)}}
 
 /* ---------- onglet Équipe (admins) : profils et attribution des comptes ---------- */
 async function loadEquipe(){const[a,b,c]=await Promise.all([sb.rpc('societes_equipe'),sb.rpc('acces_crees'),sb.from('profils').select('*').order('prenom')]);
@@ -2565,7 +2581,7 @@ async function loadBoondFile(){try{const r=bucket('fichiers','shared').get('boon
 
 /* ---------- mise en page : un tableau de bord, le reste en fenêtres ---------- */
 function setView(v){if(v==='equipe'&&!IS_ADMIN)v='auto';
- if(!['auto','reponses','suivi','besoins','reglages','equipe','synthese','plateformes','offre','ref','cons'].includes(v))v='auto';
+ if(!['auto','reponses','suivi','besoins','reglages','equipe','synthese','plateformes','offre','ref','cons','todo'].includes(v))v='auto';
  const modal=!PAGES.has(v);if(!modal)BASE=v;VIEW=v;
  for(const t of $$('[data-tab]'))t.setAttribute('aria-selected',String(t.dataset.tab===BASE));
  for(const x of $$('.view')){const id=x.id.slice(2);x.hidden=!(id===v||(modal&&id===BASE));x.classList.toggle('as-modal',modal&&id===v)}
@@ -2573,7 +2589,7 @@ function setView(v){if(v==='equipe'&&!IS_ADMIN)v='auto';
  try{if(!modal)localStorage.setItem('pmoe-tab',v)}catch(e){}
  renderView();if(modal){const m=$('#v-'+v);m.scrollTop=0;const x=m.querySelector('.md-x');if(x)x.focus()}}
 const closeModal=()=>{if(!PAGES.has(VIEW))setView(BASE)};
-{const T={suivi:'Liste des prospects',reponses:'Réponses reçues',besoins:'Besoins',plateformes:'Plateformes achats',synthese:'Statistiques par semaine',offre:'Push de l\'offre',ref:'Référencement',cons:'Consultants et DT'};
+{const T={todo:'Points remontés par l\'IA',suivi:'Tableau de suivi des prospects',reponses:'Réponses reçues',besoins:'Besoins',plateformes:'Plateformes achats',synthese:'Statistiques par semaine',offre:'Push de l\'offre',ref:'Référencement',cons:'Consultants et DT'};
  for(const[v,t]of Object.entries(T)){const el=$('#v-'+v);if(!el)continue;el.setAttribute('role','dialog');el.setAttribute('aria-label',t);
   el.insertAdjacentHTML('afterbegin',`<div class="md-bar"><span class="md-t">${esc(t)}</span><button type="button" class="btn sm md-x">Fermer ✕</button></div>`)}
  document.body.insertAdjacentHTML('beforeend','<div id="md-bg" hidden></div>');
@@ -2581,6 +2597,35 @@ const closeModal=()=>{if(!PAGES.has(VIEW))setView(BASE)};
  window.addEventListener('keydown',e=>{if(e.key==='Escape'&&!PANEL&&!PAGES.has(VIEW)){e.stopPropagation();closeModal()}},true);
  document.addEventListener('click',e=>{const b=e.target.closest('[data-set-go]');if(!b)return;const x=SETS[b.dataset.setGo]||SETS.push;openPanel(x[0],x[1],false)});
  const imp=$('#imp1');if(imp)imp.onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)startJob('Import de '+f.name,j=>runImport(j,f))};}
+
+function drawPerso(){const el=$('#hm-perso');if(!el)return;const{calls,bes}=persoData();
+ const w=$('#hm-pw');if(w)w.textContent='· semaine du '+new Date(weekStart()).toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit'});
+ let CO=0;try{CO=allContacts().filter(c=>callOpen(c)).length}catch(e){}
+ const tot=PS_B.reduce((n,[f])=>n+bes[f].length,0),nOpen=BES.filter(besOpen).length;
+ el.innerHTML=`<div class="ps-g">
+  <button type="button" class="ps-k go" data-det="calls"><span class="lab">Calls réalisés</span><span class="ps-n">${fmt(calls.length)}</span><span class="sub">depuis lundi · ${fmt(CO)} à passer · ouvrir la liste d'appels</span></button>
+  <div class="ps-k" style="grid-column:span 2"><div class="lab">Pistes identifiées <span class="mute" style="font-weight:500">· ${fmt(tot)} cette semaine</span></div><div class="ps-steps">${PS_B.map(([f,l])=>`<button type="button" class="ps-s go" data-tab-go="besoins"><span>${esc(l)}</span><b class="ps-n sm">${fmt(bes[f].length)}</b></button>`).join('')}</div>
+  <div class="sub" style="margin-top:8px">${pl(nOpen,'piste en cours','pistes en cours')} · <a href="#" data-tab-go="besoins">ouvrir le tableau des besoins</a></div></div></div>`}
+const SECTEURS=['Énergie','Aéronautique et défense','Ferroviaire et transports','Industrie','Bâtiment et immobilier','Infrastructures et travaux publics','Eau et environnement','Télécoms et data centers'];
+function drawMonProfil(){const P=S.profil||{},res=[...SOCS.entries()].filter(([k,d])=>d&&d.reserve).map(([k,d])=>d.nom||k).sort();
+ B().innerHTML=`<form class="set" id="mp-f"><fieldset><legend>Profil</legend><p style="margin:0"><b>${esc(moiNom())}</b> · ${esc(ME)}</p>
+  <label class="fld"><span>Secteur principal de prospection</span><select id="mp-sec"><option value="">—</option>${SECTEURS.map(x=>`<option${x===P.secteur?' selected':''}>${esc(x)}</option>`).join('')}</select></label>
+  <label class="fld"><span>Autres secteurs</span><input id="mp-sec2" value="${esc(P.autres||'')}" placeholder="Ex. Datacenter, Nucléaire"></label>
+  <div class="row"><button class="btn sm gold" id="mp-save">Enregistrer</button></div></fieldset>
+ <fieldset><legend>Mails et pièces jointes</legend><div class="row"><button type="button" class="btn sm" data-set-go="push">Mail de push, références et signature</button><button type="button" class="btn sm" data-set-go="relance">Mail de relance</button><button type="button" class="btn sm" data-set-go="cons">Mail consultant (DT)</button><button type="button" class="btn sm" data-set-go="etoffer">Ciblage de la veille</button></div>
+  <p class="hint" style="margin:10px 0 0">Présentations jointes à chaque push : <a href="pj/Astridsen%20-%20P%C3%B4le%20ma%C3%AEtrise%20d'oeuvre.pdf" target="_blank" rel="noopener">pôle maîtrise d'œuvre</a> et <a href="pj/Astridsen%20-%20RADAR.pdf" target="_blank" rel="noopener">RADAR</a>.</p></fieldset>
+ <fieldset><legend>Mes comptes cibles réservés</legend><p class="hint" style="margin:0 0 8px">Une société réservée t'est attribuée : les autres BM ne peuvent pas la prospecter, et leurs imports l'ignorent. Une par ligne.</p>
+  <textarea id="mp-res" rows="4" placeholder="Ex. RTE&#10;SNCF Réseau"></textarea><div class="row" style="margin-top:8px"><button class="btn sm gold" id="mp-resgo">Réserver</button><span class="mute" id="mp-rest"></span></div>
+  ${res.length?`<ul class="rs-l">${res.map(x=>`<li class="chip">${esc(x)}</li>`).join('')}</ul>`:'<p class="hint">Aucun compte réservé.</p>'}</fieldset></form>`;
+ $('#mp-f').onsubmit=e=>e.preventDefault();
+ $('#mp-save').onclick=async()=>{try{await dbRetry(()=>db.doc('config/settings').set({profil:{secteur:$('#mp-sec').value,autres:$('#mp-sec2').value.trim()}},{merge:true}));toast('Profil enregistré')}catch(e){toast('Non enregistré : '+errMsg(e),6000)}};
+ $('#mp-resgo').onclick=async()=>{const noms=$('#mp-res').value.split('\n').map(x=>x.trim()).filter(Boolean);if(!noms.length)return;const st=$('#mp-rest');st.textContent='Réservation…';
+  const ids=noms.map(slug);let own=new Map();try{const{data}=await sb.rpc('proprietaires',{p_emails:[],p_socs:ids});for(const r of data||[])own.set(r.cle,r)}catch(e){}
+  let ok=0;const pris=[];
+  for(let i=0;i<noms.length;i++){const sl=ids[i],o=own.get(sl);if(o&&o.owner&&o.owner!==ME){pris.push(noms[i]+' ('+(o.prenom||o.owner)+')');continue}
+   const d=SOCS.get(sl);try{if(d)await dbRetry(()=>db.doc('societes/'+sl).set({reserve:true,reserveLe:new Date().toISOString()},{merge:true}));else await dbRetry(()=>db.doc('societes/'+sl).set({nom:noms[i],reserve:true,reserveLe:new Date().toISOString(),contacts:{}}));ok++}catch(e){pris.push(noms[i]+' ('+(e.message||e.code)+')')}}
+  $('#mp-res').value='';st.textContent='';toast(`${pl(ok,'compte réservé','comptes réservés')}${pris.length?' · déjà attribués : '+pris.join(', '):''}`,7000);setTimeout(()=>{if(PANEL)drawMonProfil()},800)}}
+SETS.profil=['Mon profil de prospection',()=>drawMonProfil()];
 
 }
 </script>

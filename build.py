@@ -118,10 +118,12 @@ rep("$('#sync-t').textContent=META.lastSync?'Outlook synchronisé le '+fdate(MET
     "$('#sync-t').textContent=META.lastSync?'Outlook synchronisé le '+fdate(META.lastSync):'Outlook : synchronisé par ton automatisation Claude';")
 
 # 8b. l'export vers la version équipe n'a de sens que dans l'ancienne appli
-x=s.find('/* ---------- export vers la version équipe ---------- */');y=s.find('/* ---------- démarrage ---------- */')
+x=s.find('/* ---------- transfert direct vers SONAR (Supabase) ---------- */');x=x if x>=0 else s.find('/* ---------- export vers la version équipe ---------- */');y=s.find('/* ---------- démarrage ---------- */')
 if 0<=x<y: s=s[:x]+s[y:]
 x=s.find('<details class="obj rg-more" id="ex-host">');y=s.find('</details>',x)
 if x>=0: s=s[:x]+s[y+len('</details>'):]
+x=s.find('<div class="banner" id="ts-ban">');y=s.find('<div class="banner" id="start"',x)
+if x>=0: s=s[:x]+s[y:]
 # 8c. tableau de bord unique
 exec((here/'src/build_layout.py').read_text(encoding='utf-8'))
 # 9. démarrage Supabase à la place de claude.use

@@ -51,8 +51,8 @@ Arrête-toi à HH+55. Au plus 3 mails par société et par jour (socJour).
    - ref : `await __pm.marquer(email, {refAt, refId, refSubj})`
    (dates = heure d'envoi, ids = id du message envoyé).
 
-## 4. Compléter la liste (si moins de 100 prospects « à pousser »)
-Lusha (prospecting_contact_search puis prospecting_contact_enrich, emails seulement, jamais de téléphone), sur les cibles réglées dans l'appli. Écarte : PDG/CEO/DG de grands groupes, noms incohérents avec l'adresse, plus de 3 contacts par société, les secteurs exclus (assurance, banque, commerce, mode, médias, ESN, hôtellerie, restauration). Puis `await __pm.ajouter(liste, 'lusha')` : l'appli ignore d'elle-même les sociétés et les adresses déjà attribuées à un autre profil, les exclusions et les contacts Boond. Au plus 250 ajouts par jour.
+## 4. Compléter la liste (si moins de 100 prospects « à pousser », ou si un ordre `etoffer` est « a_faire » dans `__pm.ids('ordres')`)
+Lusha (prospecting_contact_search puis prospecting_contact_enrich, emails seulement, jamais de téléphone), sur les cibles réglées dans l'appli. Écarte : PDG/CEO/DG de grands groupes, noms incohérents avec l'adresse, plus de 3 contacts par société, les secteurs exclus (assurance, banque, commerce, mode, médias, ESN, hôtellerie, restauration). Puis `await __pm.ajouter(liste, 'lusha')` : l'appli ignore d'elle-même les sociétés et les adresses déjà attribuées à un autre profil, les exclusions et les contacts Boond. Au plus 250 ajouts par jour. Tiens compte du secteur du profil (`__pm.reglages().profil`) et du ciblage (`__pm.reglages().etoffer`). Puis passe l'ordre `etoffer` à `{statut:'fait', faitLe, ajoutes}` avec `__pm.ecrire('ordres/<id>', …, true)`.
 
 ## 5. Clôture
 - `auto/log-AAAA-MM-JJ` : lis-le avec `__pm.doc`, ajoute à `vagues[]` {heure, debut, fin, note, envois:[{kind, nom, soc, email}], points, auto, rejets} et réécris-le avec `__pm.ecrire(…, …, true)`.
