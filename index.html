@@ -334,6 +334,24 @@ body.gh .row:has(#clu){display:none}
  td:has(.sv-tel){white-space:normal}.sv-tel{font-size:15px!important;min-height:40px;border-color:var(--line)!important;margin-bottom:6px}
  .stack select,.stack input,.stack textarea{min-height:42px;font-size:15px;width:100%}
 }
+.cm-top{position:sticky;top:0;z-index:2;background:var(--bg);padding:2px 0 10px;display:grid;gap:8px}
+.cm-top input{min-height:46px;font-size:16px;border:1px solid var(--line);border-radius:12px;padding:0 14px;background:var(--panel);color:inherit;width:100%}
+.cm-f{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.cm-fb{flex:none;font:inherit;font-size:14px;font-weight:600;min-height:38px;padding:0 12px;border-radius:99px;border:1px solid var(--line);background:var(--panel);color:inherit;cursor:pointer}
+.cm-fb b{margin-left:4px}.cm-fb.on{background:var(--kaki);border-color:var(--kaki);color:var(--bg)}
+.cm{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px;display:grid;gap:8px}
+.cm-h{display:flex;justify-content:space-between;align-items:center;gap:8px}.cm-soc{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.03em;color:var(--mute)}
+.cm-n{font-size:20px;font-weight:800;line-height:1.2}.cm-p{font-size:14px;color:var(--mute);margin-top:-4px}
+a.cm-call{display:flex!important;justify-content:center;width:100%;min-height:54px!important;font-size:18px!important;border-radius:14px!important}
+a.cm-call2{min-height:44px!important;font-size:15px!important;background:transparent!important;color:var(--ink)!important;border:1px solid var(--line)}
+.cm-none{font-size:14px;color:var(--mute)}.cm-none a{color:inherit}
+.cm-lab{font-size:12px;font-weight:700;color:var(--mute);margin-top:2px}
+.cm-res{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.cm-r{font:inherit;font-size:14px;font-weight:600;min-height:42px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:inherit;cursor:pointer;padding:4px 8px}
+.cm-r.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}.cm-r.rdv.on{background:var(--gold);color:#1f1a10;border-color:var(--gold)}
+.cm-note{min-height:44px;font-size:16px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--bg);color:inherit;width:100%}
+.cm-li{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:14px}
+@media (max-width:700px){#sh-t{font-size:19px;line-height:1.2}.sheet-in>header,.sh-h{padding:12px 14px}#sh-b{padding:12px}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -1406,7 +1424,7 @@ Réponses : ${JSON.stringify(C.map(c=>({contact:[c.civ,c.prenom,c.nom].filter(Bo
   catch(e){if(e&&e.code==='not_granted')throw e;job.log(`✗ ${d.nom||sl} : ${e.message||e.code||'analyse impossible'}`)}
   job.done++;jobProgress('Analyse')}
  return`${pl(n,'grand compte mis à jour','grands comptes mis à jour')} à partir des retours`}
-function drawCalls(part){
+function drawCallsTable(part){
  const st=drawCalls.st||(drawCalls.st={q:'',f:'open',tel:false});if(part)st.part=part;st.part=st.part||'offre';
  const L=allContacts().filter(inCallsP[st.part]);
  const F={open:c=>callOpen(c,st.part),todo:c=>!c.callStat||c.callStat==='a_appeler',back:c=>c.callStat==='messagerie'||c.callStat==='rappeler',done:c=>!!c.callStat&&!callOpen(c,st.part),all:()=>true};
@@ -2658,6 +2676,46 @@ function drawMonProfil(){const P=S.profil||{},res=[...SOCS.entries()].filter(([k
    const d=SOCS.get(sl);try{if(d)await dbRetry(()=>db.doc('societes/'+sl).set({reserve:true,reserveLe:new Date().toISOString()},{merge:true}));else await dbRetry(()=>db.doc('societes/'+sl).set({nom:noms[i],reserve:true,reserveLe:new Date().toISOString(),contacts:{}}));ok++}catch(e){pris.push(noms[i]+' ('+(e.message||e.code)+')')}}
   $('#mp-res').value='';st.textContent='';toast(`${pl(ok,'compte réservé','comptes réservés')}${pris.length?' · déjà attribués : '+pris.join(', '):''}`,7000);setTimeout(()=>{if(PANEL)drawMonProfil()},800)}}
 SETS.profil=['Mon profil de prospection',()=>drawMonProfil()];
+
+/* ---------- appels sur téléphone : une carte par contact, appel et résultat en un geste ---------- */
+const PHONE=()=>window.matchMedia('(max-width:700px)').matches;
+function drawCalls(part){return PHONE()?drawCallsMobile(part):drawCallsTable(part)}
+const CALL_RES=[['messagerie','Messagerie'],['rappeler','À rappeler'],['joint','Joint, sans suite'],['rdv','RDV obtenu'],['pas_interesse','Pas intéressé'],['mauvais_num','Mauvais numéro']];
+function drawCallsMobile(part){
+ const st=drawCalls.st||(drawCalls.st={q:'',f:'open',tel:false});if(part)st.part=part;st.part=st.part||'offre';st.nm=st.nm||40;
+ const L=allContacts().filter(inCallsP[st.part]);
+ const F={open:c=>callOpen(c,st.part),todo:c=>!c.callStat||c.callStat==='a_appeler',back:c=>c.callStat==='messagerie'||c.callStat==='rappeler',done:c=>!!c.callStat&&!callOpen(c,st.part)};
+ const q=norm(st.q),relD=c=>st.part==='ref'?c.refRelAt:st.part==='cons'?c.consRelAt:c.relAt;
+ const rows=L.filter(F[st.f]).filter(c=>!st.tel||c.tel||c.tel2).filter(c=>!q||norm([c.soc,c.prenom,c.nom,c.poste,c.tel,c.callNote].join(' ')).includes(q))
+  .sort((a,b)=>(!!(b.tel||b.tel2))-(!!(a.tel||a.tel2))||ts(relD(a))-ts(relD(b))||String(a.soc).localeCompare(String(b.soc)));
+ const cnt=k=>L.filter(F[k]).length,tel=t=>String(t).replace(/[^+0-9]/g,'');
+ const card=c=>{const id=esc(c._sl)+'|'+esc(c._k),t=c.tel||c.tel2||'',cur=c.callStat||'a_appeler';
+  return`<article class="cm">
+   <div class="cm-h"><span class="cm-soc">${esc(c.soc||'')}</span><span class="pill p-rel">Relancé ${esc(fdate(relD(c))||'')}</span></div>
+   <div class="cm-n">${esc([c.prenom,c.nom].filter(Boolean).join(' ')||c.email)}</div>
+   <div class="cm-p">${esc(c.poste||'')}</div>
+   ${t?`<a class="cm-call" href="tel:${esc(tel(t))}">${esc(t)}</a>${c.tel&&c.tel2&&c.tel2!==c.tel?`<a class="cm-call cm-call2" href="tel:${esc(tel(c.tel2))}">${esc(c.tel2)}</a>`:''}`:`<div class="cm-none">Pas de numéro · <a href="mailto:${esc(c.email)}">${esc(c.email)}</a></div>`}
+   <div class="cm-lab">Résultat de l'appel${c.callAt?` · ${c.callN>1?c.callN+' appels, ':''}dernier le ${esc(fdate(c.callAt))}`:''}</div>
+   <div class="cm-res">${CALL_RES.map(([v,l])=>`<button type="button" class="cm-r${cur===v?' on':''}${v==='rdv'?' rdv':''}" data-cs="${id}" data-v="${v}" aria-pressed="${cur===v}">${esc(l)}</button>`).join('')}</div>
+   <input class="cm-note" data-cn="${id}" value="${esc(c.callNote||'')}" placeholder="Note : ex. rappeler jeudi matin" aria-label="Note">
+   <div class="cm-li"><button class="btn sm" data-lco="${id}">LinkedIn : se connecter</button><label class="chk"><input type="checkbox" data-li="${id}" ${c.liAt?'checked':''}> ${c.liAt?'demande faite le '+esc(fdate(c.liAt)):'demande à faire'}</label></div>
+  </article>`};
+ B().innerHTML=`<div class="cm-top"><input type="search" id="cq" placeholder="Rechercher une société, un nom…" value="${esc(st.q)}" aria-label="Rechercher">
+  <div class="cm-f">${[['open','À traiter'],['todo','Jamais appelés'],['back','À rappeler'],['done','Clos']].map(([v,l])=>`<button type="button" class="cm-fb${st.f===v?' on':''}" data-cf="${v}">${l} <b>${fmt(cnt(v))}</b></button>`).join('')}<button type="button" class="cm-fb${st.tel?' on':''}" id="ct">Avec numéro</button></div></div>
+  ${rows.length?rows.slice(0,st.nm).map(card).join(''):'<p class="note">Personne à appeler dans cette sélection.</p>'}
+  ${rows.length>st.nm?`<button class="btn" id="cmore" style="width:100%">Afficher ${fmt(Math.min(40,rows.length-st.nm))} de plus (${fmt(rows.length-st.nm)} restants)</button>`:''}`;
+ $('#cq').oninput=e=>{st.q=e.target.value;clearTimeout(drawCalls.t);drawCalls.t=setTimeout(()=>{drawCalls();const i=$('#cq');i.focus();i.setSelectionRange(i.value.length,i.value.length)},300)};
+ B().querySelectorAll('[data-cf]').forEach(b=>b.onclick=()=>{st.f=b.dataset.cf;st.nm=40;drawCalls()});
+ $('#ct').onclick=()=>{st.tel=!st.tel;drawCalls()};
+ const m=$('#cmore');if(m)m.onclick=()=>{st.nm+=40;drawCalls()};
+ const get=v=>{const[sl,k]=v.split('|');return{...SOCS.get(sl).contacts[k],_sl:sl,_k:k}};
+ B().querySelectorAll('[data-cs]').forEach(b=>b.onclick=async()=>{const c=get(b.dataset.cs),cur=c.callStat||'a_appeler',v=cur===b.dataset.v?'a_appeler':b.dataset.v,now=new Date().toISOString();
+  const f=v==='a_appeler'?{callStat:v}:{callStat:v,callAt:now,callN:(c.callN||0)+1};if(v==='rdv')f.rdvAt=now;else if(c.callStat==='rdv')f.rdvAt=null;
+  b.closest('.cm-res').querySelectorAll('.cm-r').forEach(x=>x.classList.toggle('on',x===b&&v!=='a_appeler'));
+  try{await patchContact(c,f);toast((CALL[v]||v)+' : '+[c.prenom,c.nom].filter(Boolean).join(' '));render()}catch(e){toast('Résultat non enregistré, réessaie');drawCalls()}});
+ bindLi(get);
+ B().querySelectorAll('[data-li]').forEach(i=>i.onchange=async()=>{const c=get(i.dataset.li);try{await patchContact(c,{liAt:i.checked?new Date().toISOString():null});toast(i.checked?'Demande LinkedIn notée':'LinkedIn retiré')}catch(e){toast('Non enregistré, réessaie')}});
+ B().querySelectorAll('[data-cn]').forEach(i=>i.onchange=async()=>{const c=get(i.dataset.cn);try{await patchContact(c,{callNote:i.value.trim()});toast('Note enregistrée')}catch(e){toast('Note non enregistrée, réessaie')}})}
 
 }
 </script>

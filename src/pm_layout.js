@@ -45,3 +45,43 @@ function drawMonProfil(){const P=S.profil||{},res=[...SOCS.entries()].filter(([k
    const d=SOCS.get(sl);try{if(d)await dbRetry(()=>db.doc('societes/'+sl).set({reserve:true,reserveLe:new Date().toISOString()},{merge:true}));else await dbRetry(()=>db.doc('societes/'+sl).set({nom:noms[i],reserve:true,reserveLe:new Date().toISOString(),contacts:{}}));ok++}catch(e){pris.push(noms[i]+' ('+(e.message||e.code)+')')}}
   $('#mp-res').value='';st.textContent='';toast(`${pl(ok,'compte réservé','comptes réservés')}${pris.length?' · déjà attribués : '+pris.join(', '):''}`,7000);setTimeout(()=>{if(PANEL)drawMonProfil()},800)}}
 SETS.profil=['Mon profil de prospection',()=>drawMonProfil()];
+
+/* ---------- appels sur téléphone : une carte par contact, appel et résultat en un geste ---------- */
+const PHONE=()=>window.matchMedia('(max-width:700px)').matches;
+function drawCalls(part){return PHONE()?drawCallsMobile(part):drawCallsTable(part)}
+const CALL_RES=[['messagerie','Messagerie'],['rappeler','À rappeler'],['joint','Joint, sans suite'],['rdv','RDV obtenu'],['pas_interesse','Pas intéressé'],['mauvais_num','Mauvais numéro']];
+function drawCallsMobile(part){
+ const st=drawCalls.st||(drawCalls.st={q:'',f:'open',tel:false});if(part)st.part=part;st.part=st.part||'offre';st.nm=st.nm||40;
+ const L=allContacts().filter(inCallsP[st.part]);
+ const F={open:c=>callOpen(c,st.part),todo:c=>!c.callStat||c.callStat==='a_appeler',back:c=>c.callStat==='messagerie'||c.callStat==='rappeler',done:c=>!!c.callStat&&!callOpen(c,st.part)};
+ const q=norm(st.q),relD=c=>st.part==='ref'?c.refRelAt:st.part==='cons'?c.consRelAt:c.relAt;
+ const rows=L.filter(F[st.f]).filter(c=>!st.tel||c.tel||c.tel2).filter(c=>!q||norm([c.soc,c.prenom,c.nom,c.poste,c.tel,c.callNote].join(' ')).includes(q))
+  .sort((a,b)=>(!!(b.tel||b.tel2))-(!!(a.tel||a.tel2))||ts(relD(a))-ts(relD(b))||String(a.soc).localeCompare(String(b.soc)));
+ const cnt=k=>L.filter(F[k]).length,tel=t=>String(t).replace(/[^+0-9]/g,'');
+ const card=c=>{const id=esc(c._sl)+'|'+esc(c._k),t=c.tel||c.tel2||'',cur=c.callStat||'a_appeler';
+  return`<article class="cm">
+   <div class="cm-h"><span class="cm-soc">${esc(c.soc||'')}</span><span class="pill p-rel">Relancé ${esc(fdate(relD(c))||'')}</span></div>
+   <div class="cm-n">${esc([c.prenom,c.nom].filter(Boolean).join(' ')||c.email)}</div>
+   <div class="cm-p">${esc(c.poste||'')}</div>
+   ${t?`<a class="cm-call" href="tel:${esc(tel(t))}">${esc(t)}</a>${c.tel&&c.tel2&&c.tel2!==c.tel?`<a class="cm-call cm-call2" href="tel:${esc(tel(c.tel2))}">${esc(c.tel2)}</a>`:''}`:`<div class="cm-none">Pas de numéro · <a href="mailto:${esc(c.email)}">${esc(c.email)}</a></div>`}
+   <div class="cm-lab">Résultat de l'appel${c.callAt?` · ${c.callN>1?c.callN+' appels, ':''}dernier le ${esc(fdate(c.callAt))}`:''}</div>
+   <div class="cm-res">${CALL_RES.map(([v,l])=>`<button type="button" class="cm-r${cur===v?' on':''}${v==='rdv'?' rdv':''}" data-cs="${id}" data-v="${v}" aria-pressed="${cur===v}">${esc(l)}</button>`).join('')}</div>
+   <input class="cm-note" data-cn="${id}" value="${esc(c.callNote||'')}" placeholder="Note : ex. rappeler jeudi matin" aria-label="Note">
+   <div class="cm-li"><button class="btn sm" data-lco="${id}">LinkedIn : se connecter</button><label class="chk"><input type="checkbox" data-li="${id}" ${c.liAt?'checked':''}> ${c.liAt?'demande faite le '+esc(fdate(c.liAt)):'demande à faire'}</label></div>
+  </article>`};
+ B().innerHTML=`<div class="cm-top"><input type="search" id="cq" placeholder="Rechercher une société, un nom…" value="${esc(st.q)}" aria-label="Rechercher">
+  <div class="cm-f">${[['open','À traiter'],['todo','Jamais appelés'],['back','À rappeler'],['done','Clos']].map(([v,l])=>`<button type="button" class="cm-fb${st.f===v?' on':''}" data-cf="${v}">${l} <b>${fmt(cnt(v))}</b></button>`).join('')}<button type="button" class="cm-fb${st.tel?' on':''}" id="ct">Avec numéro</button></div></div>
+  ${rows.length?rows.slice(0,st.nm).map(card).join(''):'<p class="note">Personne à appeler dans cette sélection.</p>'}
+  ${rows.length>st.nm?`<button class="btn" id="cmore" style="width:100%">Afficher ${fmt(Math.min(40,rows.length-st.nm))} de plus (${fmt(rows.length-st.nm)} restants)</button>`:''}`;
+ $('#cq').oninput=e=>{st.q=e.target.value;clearTimeout(drawCalls.t);drawCalls.t=setTimeout(()=>{drawCalls();const i=$('#cq');i.focus();i.setSelectionRange(i.value.length,i.value.length)},300)};
+ B().querySelectorAll('[data-cf]').forEach(b=>b.onclick=()=>{st.f=b.dataset.cf;st.nm=40;drawCalls()});
+ $('#ct').onclick=()=>{st.tel=!st.tel;drawCalls()};
+ const m=$('#cmore');if(m)m.onclick=()=>{st.nm+=40;drawCalls()};
+ const get=v=>{const[sl,k]=v.split('|');return{...SOCS.get(sl).contacts[k],_sl:sl,_k:k}};
+ B().querySelectorAll('[data-cs]').forEach(b=>b.onclick=async()=>{const c=get(b.dataset.cs),cur=c.callStat||'a_appeler',v=cur===b.dataset.v?'a_appeler':b.dataset.v,now=new Date().toISOString();
+  const f=v==='a_appeler'?{callStat:v}:{callStat:v,callAt:now,callN:(c.callN||0)+1};if(v==='rdv')f.rdvAt=now;else if(c.callStat==='rdv')f.rdvAt=null;
+  b.closest('.cm-res').querySelectorAll('.cm-r').forEach(x=>x.classList.toggle('on',x===b&&v!=='a_appeler'));
+  try{await patchContact(c,f);toast((CALL[v]||v)+' : '+[c.prenom,c.nom].filter(Boolean).join(' '));render()}catch(e){toast('Résultat non enregistré, réessaie');drawCalls()}});
+ bindLi(get);
+ B().querySelectorAll('[data-li]').forEach(i=>i.onchange=async()=>{const c=get(i.dataset.li);try{await patchContact(c,{liAt:i.checked?new Date().toISOString():null});toast(i.checked?'Demande LinkedIn notée':'LinkedIn retiré')}catch(e){toast('Non enregistré, réessaie')}});
+ B().querySelectorAll('[data-cn]').forEach(i=>i.onchange=async()=>{const c=get(i.dataset.cn);try{await patchContact(c,{callNote:i.value.trim()});toast('Note enregistrée')}catch(e){toast('Note non enregistrée, réessaie')}})}
