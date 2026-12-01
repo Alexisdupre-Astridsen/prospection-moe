@@ -97,7 +97,7 @@ function drawProfil(){const h=$('#pf-host');if(!h||!PROFIL||h.contains(document.
  const au=(AU&&AU.state)||{},last=au.derniereVague||au.lastRun||au.majLe||'';
  h.innerHTML=`<div class="pf-g"><div><div class="mute" style="font-size:13px">Profil</div><b style="font-size:20px">${esc(moiNom())}</b><div>${esc(ME)} · ${IS_ADMIN?'administrateur':'membre'}</div></div>
   <div><div class="mute" style="font-size:13px">Envois</div><div>Tes push partent de ta boîte Outlook, par ton automatisation Claude (Chrome + Outlook).${last?` Dernière vague : ${esc(fdate(last))}.`:''}</div></div></div>
-  <div class="row" style="margin-top:12px"><button class="btn sm" data-set-go="push">Mail type, références, référencement et signature</button><button class="btn sm" data-set-go="relance">Relances</button><button class="btn sm" data-set-go="cons">Mail consultant (DT)</button><button class="btn sm" data-set-go="etoffer">Ciblage des prospects</button><button class="btn sm" data-set-go="obj">Objectifs</button><button class="btn sm" id="pf-out">Se déconnecter</button></div>`;
+  <div class="row" style="margin-top:12px"><button class="btn sm" data-set-go="push">Mail type, références, référencement et signature</button><button class="btn sm" data-set-go="relance">Relances</button><button class="btn sm" data-set-go="cons">Mail consultant (DT)</button><button class="btn sm" data-set-go="etoffer">Ciblage des prospects</button><button class="btn sm" data-set-go="obj">Objectifs</button><button class="btn sm" data-tour-go>Visite guidée</button><button class="btn sm" id="pf-out">Se déconnecter</button></div>`;
  $('#pf-out').onclick=logout;
  drawRefsEq()}
 function drawRefsEq(){const h=$('#rf-host');if(!h||h.contains(document.activeElement))return;const L=REFS_EQ;
@@ -113,8 +113,9 @@ function drawRefsEq(){const h=$('#rf-host');if(!h||h.contains(document.activeEle
 async function loadStatsEq(){try{const{data,error}=await sb.rpc('stats_equipe');if(!error){STATS_EQ=data||[];if(VIEW==='auto')drawEqKpi();if(VIEW==='equipe')drawEquipe()}}catch(e){}}
 function eqSoon(){clearTimeout(eqSoon.t);eqSoon.t=setTimeout(loadStatsEq,4000)}
 function drawEqKpi(){const el=$('#hm-eq');if(!el||el.contains(document.activeElement))return;const T=STATS_EQ,E=S.etoffer||{},P=S.profil||{};
- const L=allContacts().filter(c=>c.email&&!c.excl),n=f=>{try{return L.filter(f).length}catch(e){return 0}};
- const st=[['Pas encore contactés',n(toPush)],['Push envoyés',n(c=>c.pushAt)],['Relancés',n(c=>c.relAt)],['À appeler',n(c=>callOpen(c))],['RDV',n(c=>isRdv(c))],['Non remis',n(c=>c.bounceAt)]];
+ const A=allContacts().filter(c=>c.email),cnt={};for(const c of A){let k='afaire';try{k=svStage(c)}catch(e){}cnt[k]=(cnt[k]||0)+1}
+ const st=[['afaire','Pas encore contactés'],['push','Push envoyés'],['relance','Relancés'],['appel','À appeler'],['rep','Ont répondu'],['rdv','RDV']].map(([k,l])=>[k,l,cnt[k]||0]);
+ const L=A.filter(c=>!c.excl);
  const tot=T?T.reduce((a,r)=>a+(+r.prospects||0),0):null,nOff=(OFF||[]).filter(offOpen).length;
  const fonc=String(E.fonctions||'').split(',').map(x=>x.trim()).filter(Boolean);
  el.innerHTML=`<div class="pv-card"><h3>Veille de marché</h3><dl>
@@ -123,11 +124,12 @@ function drawEqKpi(){const el=$('#hm-eq');if(!el||el.contains(document.activeEle
    <dt>Zone</dt><dd>${E.cp?esc(E.cp)+(E.rayon?' · '+esc(E.rayon)+' km':''):'France'}</dd>
    <dt>Offres repérées</dt><dd>${fmt(nOff)} à exploiter</dd></dl>
   <div class="pv-b"><button class="btn sm" data-set-go="etoffer">Paramétrer la veille</button><button class="btn sm" id="pv-veille">Éditer la veille</button><button class="btn sm gold" id="pv-etoffer">Étoffer la liste</button><button class="btn sm" data-set-go="profil">Paramétrer mon profil</button></div></div>
- <button type="button" class="pv-me" data-tab-go="suivi"><span class="num">${fmt(L.length)}</span><span class="lab">Mes prospects</span>
-  <span class="pv-steps">${st.map(([l,v])=>`<span>${esc(l)}<b>${fmt(v)}</b></span>`).join('')}</span>
-  <span class="sub">${tot!=null?`Équipe : ${fmt(tot)} prospects · `:''}ouvrir le tableau de suivi</span></button>`;
+ <div class="pv-me"><button type="button" class="pv-hd" data-svgo="all"><span class="num">${fmt(L.length)}</span><span class="lab">Mes prospects</span><span class="sub">${tot!=null?`Équipe : ${fmt(tot)} prospects · `:''}ouvrir le tableau de suivi</span></button>
+  <span class="pv-steps">${st.map(([k,l,v])=>`<button type="button" class="pv-st${k==='appel'&&v?' hot':''}" data-svgo="${k}">${esc(l)}<b>${fmt(v)}</b></button>`).join('')}</span>
+  ${cnt.bounce||cnt.excl?`<span class="sub">${fmt(cnt.bounce||0)} non remis · ${fmt(cnt.excl||0)} écartés (Boond, exclusions)</span>`:''}</div>`;
  $('#pv-veille').onclick=()=>{setView('cons');setTimeout(()=>{const t=$('#off-t');if(t)t.scrollIntoView({block:'start'})},120)};
- $('#pv-etoffer').onclick=demanderEtoffer}
+ $('#pv-etoffer').onclick=demanderEtoffer;
+ el.querySelectorAll('[data-svgo]').forEach(b=>b.onclick=()=>{const k=b.dataset.svgo;if(k==='appel'){openDet('calls');return}drawSuivi.st=Object.assign(drawSuivi.st||{part:'',q:'',n:200},{f:k,n:200});setView('suivi')})}
 async function demanderEtoffer(){const id=new Date().toISOString().replace(/[:.]/g,'-')+'-etoffer';
  if((ORDRES||[]).some(o=>o.type==='etoffer'&&o.statut==='a_faire'))return toast('Une demande est déjà en attente : l\'IA étoffera la liste à la prochaine vague');
  try{await dbRetry(()=>db.doc('ordres/'+id).set({type:'etoffer',statut:'a_faire',creeLe:new Date().toISOString(),nb:+(S.etoffer&&S.etoffer.nb)||50,secteur:(S.profil||{}).secteur||'',par:ME}));toast('Demande envoyée : l\'IA étoffera ta liste à la prochaine vague',6000)}
@@ -234,7 +236,7 @@ async function start(session){if(STARTED)return;STARTED=true;
  db.collection('societes').onSnapshot(sn=>{const next=new Map();for(const x of sn.docs){next.set(x.id,x.data());known.add(x.id)}
   for(const[sl,v]of SOCS)if(!next.has(sl)&&pend.has(sl)&&!known.has(sl))next.set(sl,v);SOCS=next;ready.c||(ready.c=1,ready());render()},
   e=>{toast('Lecture des données impossible : '+(e.message||e.code));ready.c||(ready.c=1,ready())});
- auInit();if(!PAGES.has(VIEW))setView('auto');
+ auInit();if(!PAGES.has(VIEW))setView('auto');tourAuto();
  sb.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_OUT')location.reload()});
  window.__pm={version:1,
   moi:()=>({email:ME,prenom:PROFIL.prenom,nom:PROFIL.nom,role:PROFIL.role}),

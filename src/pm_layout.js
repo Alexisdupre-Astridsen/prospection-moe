@@ -85,3 +85,40 @@ function drawCallsMobile(part){
  bindLi(get);
  B().querySelectorAll('[data-li]').forEach(i=>i.onchange=async()=>{const c=get(i.dataset.li);try{await patchContact(c,{liAt:i.checked?new Date().toISOString():null});toast(i.checked?'Demande LinkedIn notée':'LinkedIn retiré')}catch(e){toast('Non enregistré, réessaie')}});
  B().querySelectorAll('[data-cn]').forEach(i=>i.onchange=async()=>{const c=get(i.dataset.cn);try{await patchContact(c,{callNote:i.value.trim()});toast('Note enregistrée')}catch(e){toast('Note non enregistrée, réessaie')}})}
+
+/* ---------- visite guidée ---------- */
+const TOUR=[
+ ['#t-auto','Bienvenue dans SONAR',"Ton tableau de bord se lit de haut en bas : tes prospects, ce que l'IA envoie pour toi, les retours, puis ce que tu reprends en main."],
+ ['#v-auto .legend','Qui fait quoi',"« À toi » marque une action pour toi. « IA » marque ce que l'IA fait seule : un clic sur ces cases ouvre leur réglage."],
+ ['#hm-eq .pv-card','Veille de marché',"Ton secteur, tes cibles et ta zone. « Paramétrer la veille » règle le ciblage, « Éditer la veille » ouvre les offres repérées où proposer un consultant."],
+ ['#pv-etoffer','Étoffer la liste',"Demande à l'IA d'ajouter des prospects selon ton ciblage, à sa prochaine vague. Les sociétés et les contacts d'un autre BM sont ignorés."],
+ ['#hm-eq [data-set-go="profil"]','Ton profil',"Ton secteur, tes mails de push et de relance, les présentations jointes et tes comptes réservés : une société réservée ne peut pas être prospectée par un autre BM."],
+ ['#hm-eq .pv-me','Mes prospects',"Tous tes prospects par étape. Un clic sur une étape ouvre le tableau filtré ; « À appeler » ouvre directement la liste d'appels."],
+ ['#au-top',"Envois de l'IA","L'IA envoie push, relances, demandes de référencement et DT depuis ta boîte, du lundi au vendredi. Tu peux la mettre en pause ou relancer une vague."],
+ ['#hm-kpi',"Réglages de l'IA","Chaque case ouvre son mail type, ses références Astridsen et ses pièces jointes."],
+ ['#hm-ret','Retour des pushs',"Les réponses qui attendent ta réponse, celles où tu attends leur retour, et les points que l'IA te remonte : rendez-vous, questions, validations Mailinblack."],
+ ['#hm-perso','Prendre le relais',"Après la relance, c'est à toi : la liste d'appels (sur téléphone, un bouton Appeler par contact) et tes pistes, suivies par étape."],
+ ['#t-reglages','Réglages',"Ton profil, la liste des références Astridsen, la cadence et le journal des vagues de l'IA. Tu peux relancer cette visite depuis le bouton « Visite guidée »."],
+ ['#t-equipe','Équipe',"Réservé aux administrateurs : créer les profils et attribuer les comptes, pour qu'un prospect n'ait qu'un seul BM."]];
+let TOUR_I=-1;
+function tourStop(){TOUR_I=-1;const t=$('#tour');if(t)t.remove();window.removeEventListener('resize',tourPlace);try{localStorage.setItem('sonar-tour-'+ME,'1')}catch(e){}}
+function tourStart(){closePanel();if(VIEW!=='auto')setView('auto');TOUR_I=-1;tourGo(1)}
+function tourGo(d){let i=TOUR_I+d;while(i>=0&&i<TOUR.length){const el=$(TOUR[i][0]);if(el&&el.offsetParent!==null&&!el.hidden)break;i+=d}
+ if(i<0||i>=TOUR.length)return tourStop();TOUR_I=i;
+ if(!$('#tour'))document.body.insertAdjacentHTML('beforeend',`<div id="tour" role="dialog" aria-modal="true" aria-labelledby="tour-t"><div class="tour-hl"></div><div class="tour-c"><div class="tour-n"></div><h3 id="tour-t"></h3><p></p><div class="tour-b"><button type="button" class="btn sm" data-tour="stop">Quitter</button><span style="flex:1"></span><button type="button" class="btn sm" data-tour="-1">Précédent</button><button type="button" class="btn sm gold" data-tour="1">Suivant</button></div></div></div>`);
+ const T=$('#tour'),[sel,ti,tx]=TOUR[i],vis=TOUR.filter(s=>{const e=$(s[0]);return e&&e.offsetParent!==null&&!e.hidden});
+ T.querySelector('.tour-n').textContent=`${vis.findIndex(s=>s[0]===sel)+1} / ${vis.length}`;T.querySelector('h3').textContent=ti;T.querySelector('p').textContent=tx;
+ const last=!TOUR.slice(i+1).some(s=>{const e=$(s[0]);return e&&e.offsetParent!==null&&!e.hidden});
+ T.querySelector('[data-tour="1"]').textContent=last?'Terminer':'Suivant';T.querySelector('[data-tour="-1"]').disabled=i===0;
+ $(sel).scrollIntoView({block:'center',behavior:'auto'});requestAnimationFrame(tourPlace);window.addEventListener('resize',tourPlace);
+ T.querySelector('[data-tour="1"]').focus()}
+function tourPlace(){if(TOUR_I<0)return;const T=$('#tour'),el=$(TOUR[TOUR_I][0]);if(!T||!el)return;const r=el.getBoundingClientRect(),hl=T.querySelector('.tour-hl'),c=T.querySelector('.tour-c'),pad=6;
+ Object.assign(hl.style,{top:(r.top-pad)+'px',left:(r.left-pad)+'px',width:(r.width+2*pad)+'px',height:(r.height+2*pad)+'px'});
+ if(window.innerWidth<=700){c.style.cssText='';return}
+ const cw=Math.min(380,window.innerWidth-24),below=r.bottom+pad+12,above=r.top-pad-12;c.style.width=cw+'px';
+ c.style.left=Math.max(12,Math.min(r.left,window.innerWidth-cw-12))+'px';
+ const ch=c.offsetHeight;if(below+ch<window.innerHeight-8){c.style.top=below+'px'}else if(above-ch>8){c.style.top=(above-ch)+'px'}else{c.style.top=Math.max(8,window.innerHeight-ch-12)+'px'}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-tour]');if(b){const v=b.dataset.tour;v==='stop'?tourStop():tourGo(+v);return}if(e.target.closest('#b-tour,[data-tour-go]'))tourStart()});
+window.addEventListener('keydown',e=>{if(TOUR_I<0)return;if(e.key==='Escape'){e.stopPropagation();tourStop()}else if(e.key==='ArrowRight')tourGo(1);else if(e.key==='ArrowLeft')tourGo(-1)},true);
+window.addEventListener('scroll',()=>{if(TOUR_I>=0)tourPlace()},{passive:true});
+function tourAuto(n=0){try{if(localStorage.getItem('sonar-tour-'+ME))return}catch(e){return}setTimeout(()=>{if(!READY&&n<20)return tourAuto(n+1);if(READY&&VIEW==='auto'&&!PANEL&&TOUR_I<0)tourStart()},1500)}

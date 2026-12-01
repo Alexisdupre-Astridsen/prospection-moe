@@ -27,3 +27,4 @@ rep("""  $('#hm-ret').innerHTML=[k(fmt(todo),'À répondre','réponses qui atten
   const ri=$('#hm-ret-i');if(ri)ri.innerHTML=`<span class="tag ia">IA</span>Pour info : ${fmt(tr)} transférés automatiquement (${fmt(s.rep_transfert||0)} remerciements, ${fmt(s.redir||0)} remplaçants) · ${fmt(bnc)} non remis, adresses écartées`}}""")
 rep('<div class="sv-wrap"><table class="sv-t">','<div class="sv-wrap"><table class="sv-t stack">')
 rep("function drawCalls(part){\n const st=drawCalls.st","function drawCallsTable(part){\n const st=drawCalls.st")
+rep('<div class="sync"><span class="who" id="who" hidden></span>','<div class="sync"><span class="who" id="who" hidden></span><button class="btn sm" id="b-tour" type="button">Visite guidée</button>')
