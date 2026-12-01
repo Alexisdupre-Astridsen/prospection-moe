@@ -69,7 +69,7 @@ rep('''<section class="obj" aria-labelledby="hm-k-t">''', '''<section class="obj
 rep('testA:"alexis.dupre@astridsen.com, abdeljalil.alami@astridsen.com",','testA:"",')
 rep('signature:"Alexis DUPRE\\nResponsable pôle MOE - Energie\\n+33 6 49 11 28 66\\nalexis.dupre@astridsen.com\\n7 rue de Magdebourg – 75116 Paris\\nwww.astridsen.com",','signature:"",')
 # 3c. nouveau nom : SONAR (prospection de l'équipe Astridsen, en pendant de RADAR)
-rep('<title>Prospection MOE</title>','<title>SONAR · prospection Astridsen</title>')
+rep('<title>Prospection MOE</title>','<title>SONAR · prospection Astridsen</title>\n<link rel="icon" type="image/svg+xml" href="favicon.svg">\n<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">\n<link rel="apple-touch-icon" href="apple-touch-icon.png">')
 rep('<h1>Prospection <span>MOE</span></h1>','<h1>SONAR <span>prospection</span></h1>')
 s=s.replace("l'appli Prospection MOE","SONAR").replace("sur la tâche « Prospection MOE »","sur ta tâche de prospection")
 # 4. utilisateur connecté au lieu d'une adresse fixe
