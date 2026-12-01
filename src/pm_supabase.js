@@ -4,6 +4,7 @@ const SB_URL='https://nftqxmvwzvbrxmchtezt.supabase.co',SB_KEY='sb_publishable_1
 const PERSO=new Set(['config','auto','ordres']);
 let sb=null,PROFIL=null,IS_ADMIN=false,EQUIPE=[],REFS_EQ=[],RT='',STATS_EQ=null,STARTED=false;
 const DBX={c:new Map(),L:new Set(),loaded:false,last:''},emitT={},EQ={socs:null,acces:null,f:'',q:'',sel:new Set()};
+const PAGES=new Set(['auto','reglages','equipe']);let BASE='auto';
 /*FINDECL*/
 function moiNom(){return PROFIL?[PROFIL.prenom,PROFIL.nom].filter(Boolean).join(' '):ME}
 function moiPrenom(){return(PROFIL&&PROFIL.prenom)||ME}
@@ -96,8 +97,8 @@ function drawProfil(){const h=$('#pf-host');if(!h||!PROFIL||h.contains(document.
  const au=(AU&&AU.state)||{},last=au.derniereVague||au.lastRun||au.majLe||'';
  h.innerHTML=`<div class="pf-g"><div><div class="mute" style="font-size:13px">Profil</div><b style="font-size:20px">${esc(moiNom())}</b><div>${esc(ME)} · ${IS_ADMIN?'administrateur':'membre'}</div></div>
   <div><div class="mute" style="font-size:13px">Envois</div><div>Tes push partent de ta boîte Outlook, par ton automatisation Claude (Chrome + Outlook).${last?` Dernière vague : ${esc(fdate(last))}.`:''}</div></div></div>
-  <div class="row" style="margin-top:12px"><button class="btn sm" id="pf-push">Mail type, références et signature</button><button class="btn sm" id="pf-rel">Relances</button><button class="btn sm" id="pf-out">Se déconnecter</button></div>`;
- $('#pf-push').onclick=()=>openPanel(SETS.push[0],SETS.push[1],false);$('#pf-rel').onclick=()=>openPanel(SETS.relance[0],SETS.relance[1],false);$('#pf-out').onclick=logout;
+  <div class="row" style="margin-top:12px"><button class="btn sm" data-set-go="push">Mail type, références, référencement et signature</button><button class="btn sm" data-set-go="relance">Relances</button><button class="btn sm" data-set-go="cons">Mail consultant (DT)</button><button class="btn sm" data-set-go="etoffer">Ciblage des prospects</button><button class="btn sm" data-set-go="obj">Objectifs</button><button class="btn sm" id="pf-out">Se déconnecter</button></div>`;
+ $('#pf-out').onclick=logout;
  drawRefsEq()}
 function drawRefsEq(){const h=$('#rf-host');if(!h||h.contains(document.activeElement))return;const L=REFS_EQ;
  h.innerHTML=`<p class="note" style="margin:0 0 10px">Les push citent trois de ces références (« notamment pour … »). ${IS_ADMIN?'Toi seul, en tant qu\'administrateur, peux modifier la liste ; chaque profil choisit ensuite ses trois références dans « Mail type, références et signature ».':'Liste gérée par les administrateurs. Choisis tes trois références dans « Mail type, références et signature ».'}</p>
@@ -112,12 +113,22 @@ function drawRefsEq(){const h=$('#rf-host');if(!h||h.contains(document.activeEle
 async function loadStatsEq(){try{const{data,error}=await sb.rpc('stats_equipe');if(!error){STATS_EQ=data||[];if(VIEW==='auto')drawEqKpi();if(VIEW==='equipe')drawEquipe()}}catch(e){}}
 function eqSoon(){clearTimeout(eqSoon.t);eqSoon.t=setTimeout(loadStatsEq,4000)}
 function drawEqKpi(){const el=$('#hm-eq');if(!el)return;const T=STATS_EQ;
- const k=(n,lab,sub,o={})=>`<${o.go?`button type="button" data-tab-go="${o.go}"`:'div'} class="hm-k${o.go?' go':''}"><span class="num">${n}</span><span class="lab">${esc(lab)}</span><span class="sub">${esc(sub)}</span></${o.go?'button':'div'}>`;
+ const k=(n,lab,sub,o={})=>{const a=o.go?`data-tab-go="${o.go}"`:o.det?`data-det="${o.det}"`:'';const tag=o.who?`<span class="tag ${o.who}">${o.who==='ia'?'IA':'À toi'}</span>`:'';
+  return`<${a?`button type="button" ${a}`:'div'} class="hm-k${a?' go':''}${o.alert?' alert':''}${o.who?' w-'+o.who:''}">${tag}<span class="num">${n}</span><span class="lab">${esc(lab)}</span><span class="sub">${esc(sub)}</span></${a?'button':'div'}>`};
  const L=allContacts(),miens=L.filter(c=>c.email).length,pous=L.filter(c=>c.pushAt).length,tp=L.filter(toPush).length;
- if(!T){el.innerHTML=k(fmt(miens),'Mes prospects',`${fmt(pous)} poussés · ${fmt(tp)} à pousser`,{go:'suivi'});return}
- const tot=T.reduce((a,r)=>a+(+r.prospects||0),0),totP=T.reduce((a,r)=>a+(+r.pousses||0),0),socs=T.reduce((a,r)=>a+(+r.societes||0),0);
- el.innerHTML=[k(fmt(tot),'Prospects de l\'équipe',`${pl(socs,'société')} · ${fmt(totP)} poussés`,IS_ADMIN?{go:'equipe'}:{}),k(fmt(miens),'Mes prospects',`${fmt(pous)} poussés · ${fmt(tp)} à pousser`,{go:'suivi'}),
-  ...T.filter(r=>r.email!==ME).map(r=>k(fmt(+r.prospects||0),[r.prenom,r.nom].filter(Boolean).join(' ')||r.email,`${pl(+r.societes||0,'société')} · ${fmt(+r.pousses||0)} poussés`))].join('')}
+ let CO=[];try{CO=L.filter(c=>callOpen(c))}catch(e){}const COt=CO.filter(c=>c.tel||c.tel2).length;
+ const nB=(BES||[]).filter(besOpen).length,nBs=(BES||[]).filter(b=>besOpen(b)&&!b.etape).length;
+ const nPl=[...SOCS.values()].filter(d=>d&&d.ref&&(d.ref.statut||d.ref.portail)).length,nOff=(OFF||[]).filter(offOpen).length;
+ const tiles=[];
+ if(T){const tot=T.reduce((a,r)=>a+(+r.prospects||0),0),totP=T.reduce((a,r)=>a+(+r.pousses||0),0),socs=T.reduce((a,r)=>a+(+r.societes||0),0);
+  tiles.push(k(fmt(tot),'Prospects de l\'équipe',`${pl(socs,'société')} · ${fmt(totP)} poussés`,IS_ADMIN?{go:'equipe'}:{}))}
+ tiles.push(k(fmt(miens),'Mes prospects',`${fmt(pous)} poussés · ${fmt(tp)} à pousser · ouvrir la liste`,{go:'suivi'}),
+  k(fmt(CO.length),'Calls à passer',`${fmt(COt)} avec numéro · ouvrir la liste d'appels`,{det:'calls',who:'bm',alert:CO.length>0}),
+  k(fmt(nB),'Besoins en cours',nBs?`${fmt(nBs)} sans étape choisie`:'ouvrir le tableau des besoins',{go:'besoins',who:'bm'}),
+  k(fmt(nPl),'Plateformes achats','référencements suivis · portails',{go:'plateformes',who:'bm'}),
+  k(fmt(nOff),'Veille : offres repérées','missions où proposer un consultant',{go:'cons'}));
+ if(T)tiles.push(...T.filter(r=>r.email!==ME).map(r=>k(fmt(+r.prospects||0),[r.prenom,r.nom].filter(Boolean).join(' ')||r.email,`${pl(+r.societes||0,'société')} · ${fmt(+r.pousses||0)} poussés`)));
+ el.innerHTML=tiles.join('')}
 
 /* ---------- onglet Équipe (admins) : profils et attribution des comptes ---------- */
 async function loadEquipe(){const[a,b,c]=await Promise.all([sb.rpc('societes_equipe'),sb.rpc('acces_crees'),sb.from('profils').select('*').order('prenom')]);
@@ -220,7 +231,7 @@ async function start(session){if(STARTED)return;STARTED=true;
  db.collection('societes').onSnapshot(sn=>{const next=new Map();for(const x of sn.docs){next.set(x.id,x.data());known.add(x.id)}
   for(const[sl,v]of SOCS)if(!next.has(sl)&&pend.has(sl)&&!known.has(sl))next.set(sl,v);SOCS=next;ready.c||(ready.c=1,ready());render()},
   e=>{toast('Lecture des données impossible : '+(e.message||e.code));ready.c||(ready.c=1,ready())});
- auInit();
+ auInit();if(!PAGES.has(VIEW))setView('auto');
  sb.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_OUT')location.reload()});
  window.__pm={version:1,
   moi:()=>({email:ME,prenom:PROFIL.prenom,nom:PROFIL.nom,role:PROFIL.role}),

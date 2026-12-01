@@ -122,10 +122,12 @@ x=s.find('/* ---------- export vers la version équipe ---------- */');y=s.find(
 if 0<=x<y: s=s[:x]+s[y:]
 x=s.find('<details class="obj rg-more" id="ex-host">');y=s.find('</details>',x)
 if x>=0: s=s[:x]+s[y+len('</details>'):]
+# 8c. tableau de bord unique
+exec((here/'src/build_layout.py').read_text(encoding='utf-8'))
 # 9. démarrage Supabase à la place de claude.use
 a=s.find('/* ---------- démarrage ---------- */'); b=s.rfind('\n}\n</script>')
 if a<0 or b<a: raise SystemExit('bloc de démarrage introuvable')
-s=s[:a]+JS+s[b:]
+s=s[:a]+JS+'\n'+(here/'src/pm_layout.js').read_text(encoding='utf-8')+s[b:]
 
 for bad in ['claude.use(',"fetch('boond.json'","'alexis.dupre@astridsen.com'"]:
     if bad in s: raise SystemExit('reste : '+bad)

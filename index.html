@@ -277,6 +277,18 @@ body.gh #b-sync,body.gh #b-start,body.gh #start,body.gh #ex-host{display:none!im
 .chip button{background:none;border:0;cursor:pointer;color:var(--mute);padding:0 0 0 2px;font-size:13px}
 .pf-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
 @media (max-width:700px){.rf-row{grid-template-columns:1fr 1fr}.eq-t{font-size:13px}}
+#md-bg{position:fixed;inset:0;background:rgb(0 0 0/.4);z-index:14}
+.view.as-modal{position:fixed;inset:3vh max(3vw,8px);z-index:15;overflow:auto;background:var(--bg);border-radius:16px;padding:0 clamp(12px,2.5vw,28px) 40px;box-shadow:0 24px 70px rgb(0 0 0/.35)}
+.md-bar{position:sticky;top:0;z-index:3;background:var(--bg);display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0 12px;margin-bottom:10px;border-bottom:1px solid var(--line)}
+.md-t{font-weight:800;font-size:20px}.view:not(.as-modal) .md-bar{display:none}
+body.modal-open{overflow:hidden}
+.hm-k{position:relative}.hm-k .tag{position:absolute;top:10px;right:10px}
+.tag{display:inline-block;font-size:11px;font-weight:700;padding:2px 9px;border-radius:99px;line-height:1.5;vertical-align:middle}
+.tag.bm{background:#fde7c2;color:#6b4300}.tag.ia{background:var(--kaki);color:var(--bg)}
+.hm-k.w-bm{border-left:4px solid var(--gold)}.hm-k.w-ia{border-left:4px solid var(--kaki)}
+.legend{display:flex;gap:10px 22px;flex-wrap:wrap;align-items:center;font-size:14px;color:var(--mute);margin:0 0 16px}
+.sec-ia{border-left:4px solid var(--kaki);padding-left:14px}.sec-bm{border-left:4px solid var(--gold);padding-left:14px}
+.note a{color:var(--kaki);font-weight:600;text-decoration:underline;text-underline-offset:2px}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -294,17 +306,17 @@ body.gh #b-sync,body.gh #b-start,body.gh #start,body.gh #ex-host{display:none!im
   <div class="sync"><span class="who" id="who" hidden></span><span id="chrome-st" class="chr" hidden></span><span id="sync-t">Connexion…</span><button class="btn sm" id="b-boond">Boond</button><button class="btn sm" id="b-sync" disabled>Synchroniser Outlook</button></div>
 </div>
 <nav class="tabs-in" role="tablist" aria-label="Parties">
-  <button class="tab" role="tab" id="t-auto" data-tab="auto" aria-controls="v-auto">Accueil</button>
-  <button class="tab" role="tab" id="t-reponses" data-tab="reponses" aria-controls="v-reponses">Réponses</button>
-  <button class="tab" role="tab" id="t-suivi" data-tab="suivi" aria-controls="v-suivi">Suivi prospection</button>
-  <button class="tab" role="tab" id="t-besoins" data-tab="besoins" aria-controls="v-besoins">Besoins</button>
-  <button class="tab" role="tab" id="t-plateformes" data-tab="plateformes" aria-controls="v-plateformes">Plateformes achats</button>
+  <button class="tab" role="tab" id="t-auto" data-tab="auto" aria-controls="v-auto">Tableau de bord</button>
+  <button class="tab" role="tab" id="t-reponses" data-tab="reponses" aria-controls="v-reponses" hidden>Réponses</button>
+  <button class="tab" role="tab" id="t-suivi" data-tab="suivi" aria-controls="v-suivi" hidden>Suivi prospection</button>
+  <button class="tab" role="tab" id="t-besoins" data-tab="besoins" aria-controls="v-besoins" hidden>Besoins</button>
+  <button class="tab" role="tab" id="t-plateformes" data-tab="plateformes" aria-controls="v-plateformes" hidden>Plateformes achats</button>
   <button class="tab" role="tab" id="t-reglages" data-tab="reglages" aria-controls="v-reglages">Réglages</button>
   <button class="tab" role="tab" id="t-equipe" data-tab="equipe" aria-controls="v-equipe" hidden>Équipe</button>
-  <button class="tab" role="tab" id="t-synthese" data-tab="synthese" aria-controls="v-synthese" style="display:none">Statistiques</button>
-  <button class="tab" role="tab" id="t-offre" data-tab="offre" aria-controls="v-offre" style="display:none">Push de l'offre</button>
-  <button class="tab" role="tab" id="t-ref" data-tab="ref" aria-controls="v-ref" style="display:none">Référencement</button>
-  <button class="tab" role="tab" id="t-cons" data-tab="cons" aria-controls="v-cons" style="display:none">Consultants</button>
+  <button class="tab" role="tab" id="t-synthese" data-tab="synthese" aria-controls="v-synthese" style="display:none" hidden>Statistiques</button>
+  <button class="tab" role="tab" id="t-offre" data-tab="offre" aria-controls="v-offre" style="display:none" hidden>Push de l'offre</button>
+  <button class="tab" role="tab" id="t-ref" data-tab="ref" aria-controls="v-ref" style="display:none" hidden>Référencement</button>
+  <button class="tab" role="tab" id="t-cons" data-tab="cons" aria-controls="v-cons" style="display:none" hidden>Consultants</button>
 </nav></header>
 <main>
   <div class="banner" id="start" hidden>
@@ -314,13 +326,14 @@ body.gh #b-sync,body.gh #b-start,body.gh #start,body.gh #ex-host{display:none!im
 
   <!-- ===== Synthèse ===== -->
   <section class="view" id="v-auto" role="tabpanel" aria-labelledby="t-auto" hidden>
-  <div id="au-top" class="au-head"><span>Chargement…</span></div>
-  <section class="obj" aria-labelledby="hm-eq-t"><div class="obj-h"><h2 id="hm-eq-t">Prospects</h2></div><div id="hm-eq" class="hm-g4"></div></section>
-  <section class="obj" aria-labelledby="hm-k-t"><div class="obj-h"><h2 id="hm-k-t">Envois de l'IA cette semaine <span class="mute" id="hm-w" style="font-size:15px;font-weight:500"></span></h2><button class="btn sm" data-tab-go="reglages">Cadence et journal</button></div><div id="hm-kpi" class="au-grid"></div></section>
+  <div class="legend"><span><span class="tag bm">À toi</span> action à faire par le BM</span><span><span class="tag ia">IA</span> fait par l'IA : clique pour régler le mail, les pièces jointes, la cadence</span></div>
+  <section class="obj" aria-labelledby="hm-eq-t"><div class="obj-h"><h2 id="hm-eq-t">Prospects et veille de marché</h2><div class="row" style="margin:0"><button class="btn sm" data-tab-go="suivi">Liste des prospects</button><label class="btn sm">Importer une liste<input type="file" id="imp1" accept=".xlsx,.xls,.csv" hidden></label></div></div><div id="hm-eq" class="hm-g4"></div>
+   <p class="note" style="margin:10px 0 0">Listes détaillées : <a href="#" data-tab-go="offre">push de l'offre</a> · <a href="#" data-tab-go="ref">référencement</a> · <a href="#" data-tab-go="cons">consultants et DT</a> · <a href="#" data-tab-go="synthese">statistiques par semaine</a></p></section>
+  <section class="obj sec-ia" aria-labelledby="hm-k-t"><div class="obj-h"><h2 id="hm-k-t">Envois de l'IA cette semaine <span class="tag ia">IA</span> <span class="mute" id="hm-w" style="font-size:15px;font-weight:500"></span></h2><button class="btn sm" data-tab-go="reglages">Cadence et journal</button></div><div id="au-top" class="au-head"><span>Chargement…</span></div><div id="hm-kpi" class="au-grid" style="margin-top:12px"></div></section>
   <section class="obj" aria-labelledby="hm-r-t"><div class="obj-h"><h2 id="hm-r-t">Retour des pushs</h2><button class="btn sm" data-tab-go="reponses">Ouvrir les réponses</button></div><div id="hm-ret" class="hm-g4"></div></section>
-  <section class="obj" aria-labelledby="hm-p-t"><div class="obj-h"><h2 id="hm-p-t">Statistiques personnelles <span class="mute" id="hm-pw" style="font-size:15px;font-weight:500"></span></h2><span class="mute" style="font-size:13px">Calculé à partir des calls, des réponses et de l'onglet Besoins</span></div><div id="hm-perso"></div></section>
-  <section class="obj" aria-labelledby="au-todo-t"><div class="obj-h"><h2 id="au-todo-t">À traiter par toi <span id="au-todo-n"></span></h2></div><div id="au-todo" class="au-todo"></div><div id="hm-rep" style="margin-top:14px"></div></section>
-  <section class="obj" aria-labelledby="hm-b-t"><div class="obj-h"><h2 id="hm-b-t">Besoins : actions chez nous</h2><button class="btn sm" data-tab-go="besoins">Ouvrir le tableau</button></div><div id="hm-bes"></div></section>
+  <section class="obj" aria-labelledby="hm-p-t"><div class="obj-h"><h2 id="hm-p-t">Statistiques personnelles <span class="mute" id="hm-pw" style="font-size:15px;font-weight:500"></span></h2><span class="mute" style="font-size:13px">Calculé à partir des calls, des réponses et des besoins</span></div><div id="hm-perso"></div></section>
+  <section class="obj sec-bm" aria-labelledby="au-todo-t"><div class="obj-h"><h2 id="au-todo-t">À traiter par toi <span class="tag bm">À toi</span> <span id="au-todo-n"></span></h2></div><div id="au-todo" class="au-todo"></div><div id="hm-rep" style="margin-top:14px"></div></section>
+  <section class="obj sec-bm" aria-labelledby="hm-b-t"><div class="obj-h"><h2 id="hm-b-t">Besoins : actions chez nous <span class="tag bm">À toi</span></h2><button class="btn sm" data-tab-go="besoins">Ouvrir le tableau</button></div><div id="hm-bes"></div></section>
 </section>
 <section class="view" id="v-suivi" role="tabpanel" aria-labelledby="t-suivi" hidden>
   <div class="obj-h"><h2>Suivi de la prospection</h2></div>
@@ -528,6 +541,7 @@ const SB_URL='https://nftqxmvwzvbrxmchtezt.supabase.co',SB_KEY='sb_publishable_1
 const PERSO=new Set(['config','auto','ordres']);
 let sb=null,PROFIL=null,IS_ADMIN=false,EQUIPE=[],REFS_EQ=[],RT='',STATS_EQ=null,STARTED=false;
 const DBX={c:new Map(),L:new Set(),loaded:false,last:''},emitT={},EQ={socs:null,acces:null,f:'',q:'',sel:new Set()};
+const PAGES=new Set(['auto','reglages','equipe']);let BASE='auto';
 /*FINDECL*/
 const START='2026-11-18T00:00:00Z';
 const MS='Microsoft 365', LU='Lusha';
@@ -1143,7 +1157,7 @@ const pctW=(v,o)=>o?Math.min(100,v/o*100):0;
 function goal(label,v,o,sub,det){o=+o||0;const done=o>0&&v>=o;return`<button class="goal${done?' done':''}"${det?` data-det="${det}"`:''}><span class="g-l">${label}</span><span class="g-n"><b>${fmt(v)}</b> / ${fmt(o)}</span><span class="meter"><i style="width:${pctW(v,o)}%"></i></span><span class="sub">${done?'Objectif atteint':sub}</span></button>`}
 const rest=(v,o,t)=>`${fmt(Math.max(0,(+o||0)-v))} restant${(+o||0)-v>1?'s':''} · ${t}`;
 function sgoal(label,v,o){o=+o||0;const done=o>0&&v>=o;return`<div class="sg${done?' done':''}"><div class="sg-h"><span>${label}</span><b>${fmt(v)} / ${fmt(o)}</b></div><span class="meter"><i style="width:${pctW(v,o)}%"></i></span></div>`}
-function setView(v){if(v==='equipe'&&!IS_ADMIN)v='auto';if(!['auto','reponses','suivi','besoins','reglages','equipe','synthese','plateformes','offre','ref','cons'].includes(v))v='auto';VIEW=v;
+function setView0(v){if(v==='equipe'&&!IS_ADMIN)v='auto';if(!['auto','reponses','suivi','besoins','reglages','equipe','synthese','plateformes','offre','ref','cons'].includes(v))v='auto';VIEW=v;
  for(const t of $$('[data-tab]'))t.setAttribute('aria-selected',String(t.dataset.tab===v));
  for(const x of $$('.view'))x.hidden=x.id!=='v-'+v;
  try{localStorage.setItem('pmoe-tab',v)}catch(e){}renderView()}
@@ -1872,7 +1886,7 @@ function drawSetPush(D){
  ${field('Accroche par défaut','push.accroche',P.accroche,'text','Utilisée quand le contact n\'a pas d\'accroche propre dans la liste.')}</fieldset>
  <fieldset><legend>Mail référencement (grands comptes)</legend>${field('Objet','ref.objet',D.ref.objet,'text','Garder « référencement Astridsen » : c\'est ce qui permet à l\'appli de suivre ces mails à part.')}${field('Corps du mail','ref.corps',D.ref.corps,'area','Variables : {civilite} {nom} {societe} {question}')}
  ${field('Question si le portail du grand compte est connu','ref.qPortail',D.ref.qPortail,'area','{portail} = portail noté dans le suivi Référencement.')}${field('Question sinon','ref.qSans',D.ref.qSans,'area')}${field('Relance de la demande de référencement','ref.relance',D.ref.relance||DEF.ref.relance,'area','Objet : « RE: » + objet de la demande. Variables : {civilite} {nom} {societe}')}</fieldset>
- <fieldset><legend>Documents joints</legend><p class="hint" style="margin:0 0 10px">Ta connexion Outlook ne permet pas d'attacher un fichier : chaque document part en lien. Colle un lien de partage SharePoint ou OneDrive ouvert aux personnes extérieures.</p>
+ <fieldset><legend>Documents joints</legend><p class="hint" style="margin:0 0 10px">L'IA joint à chaque push les deux présentations PDF : <a href="pj/Astridsen%20-%20P%C3%B4le%20ma%C3%AEtrise%20d'oeuvre.pdf" target="_blank" rel="noopener">pôle maîtrise d'œuvre</a> et <a href="pj/Astridsen%20-%20RADAR.pdf" target="_blank" rel="noopener">RADAR</a>. Les liens ci-dessous, s'il y en a, s'ajoutent dans le texte du mail.</p>
  <div id="docs">${(P.docs||[]).map((d,i)=>`<div class="doc" data-d="${i}"><input type="checkbox" data-f="actif" ${d.actif?'checked':''} aria-label="Joindre"><input data-f="nom" value="${esc(d.nom)}" aria-label="Nom affiché"><input data-f="url" value="${esc(d.url)}" placeholder="https://astridsen-my.sharepoint.com/…" aria-label="Lien"><button type="button" class="icon" data-rm="${i}" aria-label="Retirer">✕</button></div>`).join('')}</div>
  <button type="button" class="btn sm" id="adddoc">Ajouter un document</button>
  <div class="two" style="margin-top:12px">${field('Phrase avec un document','push.phrase1',P.phrase1)}${field('Phrase avec plusieurs documents','push.phraseN',P.phraseN)}</div></fieldset>
@@ -2258,11 +2272,11 @@ function drawHome(){drawEqKpi();const el=$('#hm-kpi');if(!el||!AU)return;const{s
  const obj=+(st.objectifSemaine||1000),rel=(s.relance||0)+(s.relance_ref||0)+(s.relance_cons||0),autoRep=(s.rep_refus||0)+(s.rep_transfert||0)+(s.redir||0);
  const repW=L.filter(c=>c.repAt&&ts(c.repLast||c.repAt)>=ws).length,rdvW=L.filter(c=>isRdv(c)&&ts(c.rdvAt||c.repAt)>=ws).length,bnc=Math.max(L.filter(c=>c.bounceAt&&ts(c.bounceAt)>=ws).length,s.bounce||0),todo=L.filter(toAnswer).length;
  $('#hm-w').textContent='· semaine du '+new Date(ws).toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit'});
- const k=(n,lab,sub,o={})=>`<${o.go?`button type="button" data-tab-go="${o.go}"`:'div'} class="hm-k${o.go?' go':''}${o.alert?' alert':''}"><span class="num">${n}</span><span class="lab">${esc(lab)}</span><span class="sub">${esc(sub)}</span></${o.go?'button':'div'}>`;
- el.innerHTML=[k(fmt(s.push||0),'Push envoyés',`objectif ${fmt(obj)} · ${Math.round(100*(s.push||0)/Math.max(1,obj))} %`),k(fmt(rel),'Relances',`push ${fmt(s.relance||0)} · réf. ${fmt(s.relance_ref||0)} · DT ${fmt(s.relance_cons||0)}`),k(fmt(s.ref||0),'Demandes de référencement','envoyées par l\'IA'),k(fmt(s.cons||0),'Push consultants (DT)','envoyés par l\'IA')].join('');
+ const k=(n,lab,sub,o={})=>{const a=o.go?`data-tab-go="${o.go}"`:o.set?`data-set-go="${o.set}"`:o.det?`data-det="${o.det}"`:'',tag=o.who?`<span class="tag ${o.who}">${o.who==='ia'?'IA':'À toi'}</span>`:'';return`<${a?`button type="button" ${a}`:'div'} class="hm-k${a?' go':''}${o.alert?' alert':''}${o.who?' w-'+o.who:''}">${tag}<span class="num">${n}</span><span class="lab">${esc(lab)}</span><span class="sub">${esc(sub)}</span></${a?'button':'div'}>`};
+ el.innerHTML=[k(fmt(s.push||0),'Push envoyés',`objectif ${fmt(obj)} · ${Math.round(100*(s.push||0)/Math.max(1,obj))} % · régler le mail et les PJ`,{set:'push',who:'ia'}),k(fmt(rel),'Relances',`push ${fmt(s.relance||0)} · réf. ${fmt(s.relance_ref||0)} · DT ${fmt(s.relance_cons||0)} · régler`,{set:'relance',who:'ia'}),k(fmt(s.ref||0),'Demandes de référencement','régler le mail de référencement',{set:'push',who:'ia'}),k(fmt(s.cons||0),'Push consultants (DT)','régler le mail et les DT',{set:'cons',who:'ia'})].join('');
  {const nW=L.filter(c=>rlKind(c,A)==='wait').length,tr=(s.rep_transfert||0)+(s.redir||0);
-  $('#hm-ret').innerHTML=[k(fmt(todo),'À répondre','réponses qui attendent ta réponse',{go:'reponses',alert:todo>0}),k(fmt(nW),'Attente retour','tu as répondu, on attend leur retour',{go:'reponses'}),
-   k(fmt(tr),'Transférés automatiquement',`${fmt(s.rep_transfert||0)} remerciements · ${fmt(s.redir||0)} remplaçants`),k(fmt(bnc),'Non remis','adresses écartées',{alert:bnc>0})].join('')}
+  $('#hm-ret').innerHTML=[k(fmt(todo),'À répondre','réponses qui attendent ta réponse',{go:'reponses',alert:todo>0,who:'bm'}),k(fmt(nW),'Attente retour','tu as répondu, on attend leur retour',{go:'reponses',who:'bm'}),
+   k(fmt(tr),'Transférés automatiquement',`${fmt(s.rep_transfert||0)} remerciements · ${fmt(s.redir||0)} remplaçants`,{who:'ia'}),k(fmt(bnc),'Non remis','adresses écartées automatiquement',{alert:bnc>0,who:'ia'})].join('')}
  drawPerso();
  const R=L.filter(toAnswer).sort((a,b)=>ts(b.repLast||b.repAt)-ts(a.repLast||a.repAt));const h=$('#hm-rep');
  h.innerHTML=R.length?`<h3 style="margin:6px 0 8px;font-size:17px">Réponses en attente de ta réponse · ${fmt(R.length)}</h3><div class="rl-list">${R.slice(0,8).map(c=>rlRow(c,A,true)).join('')}</div>${R.length>8?`<div class="row" style="margin-top:8px"><button class="btn sm" data-tab-go="reponses">Voir les ${fmt(R.length)} réponses</button></div>`:''}`
@@ -2381,8 +2395,8 @@ function drawProfil(){const h=$('#pf-host');if(!h||!PROFIL||h.contains(document.
  const au=(AU&&AU.state)||{},last=au.derniereVague||au.lastRun||au.majLe||'';
  h.innerHTML=`<div class="pf-g"><div><div class="mute" style="font-size:13px">Profil</div><b style="font-size:20px">${esc(moiNom())}</b><div>${esc(ME)} · ${IS_ADMIN?'administrateur':'membre'}</div></div>
   <div><div class="mute" style="font-size:13px">Envois</div><div>Tes push partent de ta boîte Outlook, par ton automatisation Claude (Chrome + Outlook).${last?` Dernière vague : ${esc(fdate(last))}.`:''}</div></div></div>
-  <div class="row" style="margin-top:12px"><button class="btn sm" id="pf-push">Mail type, références et signature</button><button class="btn sm" id="pf-rel">Relances</button><button class="btn sm" id="pf-out">Se déconnecter</button></div>`;
- $('#pf-push').onclick=()=>openPanel(SETS.push[0],SETS.push[1],false);$('#pf-rel').onclick=()=>openPanel(SETS.relance[0],SETS.relance[1],false);$('#pf-out').onclick=logout;
+  <div class="row" style="margin-top:12px"><button class="btn sm" data-set-go="push">Mail type, références, référencement et signature</button><button class="btn sm" data-set-go="relance">Relances</button><button class="btn sm" data-set-go="cons">Mail consultant (DT)</button><button class="btn sm" data-set-go="etoffer">Ciblage des prospects</button><button class="btn sm" data-set-go="obj">Objectifs</button><button class="btn sm" id="pf-out">Se déconnecter</button></div>`;
+ $('#pf-out').onclick=logout;
  drawRefsEq()}
 function drawRefsEq(){const h=$('#rf-host');if(!h||h.contains(document.activeElement))return;const L=REFS_EQ;
  h.innerHTML=`<p class="note" style="margin:0 0 10px">Les push citent trois de ces références (« notamment pour … »). ${IS_ADMIN?'Toi seul, en tant qu\'administrateur, peux modifier la liste ; chaque profil choisit ensuite ses trois références dans « Mail type, références et signature ».':'Liste gérée par les administrateurs. Choisis tes trois références dans « Mail type, références et signature ».'}</p>
@@ -2397,12 +2411,22 @@ function drawRefsEq(){const h=$('#rf-host');if(!h||h.contains(document.activeEle
 async function loadStatsEq(){try{const{data,error}=await sb.rpc('stats_equipe');if(!error){STATS_EQ=data||[];if(VIEW==='auto')drawEqKpi();if(VIEW==='equipe')drawEquipe()}}catch(e){}}
 function eqSoon(){clearTimeout(eqSoon.t);eqSoon.t=setTimeout(loadStatsEq,4000)}
 function drawEqKpi(){const el=$('#hm-eq');if(!el)return;const T=STATS_EQ;
- const k=(n,lab,sub,o={})=>`<${o.go?`button type="button" data-tab-go="${o.go}"`:'div'} class="hm-k${o.go?' go':''}"><span class="num">${n}</span><span class="lab">${esc(lab)}</span><span class="sub">${esc(sub)}</span></${o.go?'button':'div'}>`;
+ const k=(n,lab,sub,o={})=>{const a=o.go?`data-tab-go="${o.go}"`:o.det?`data-det="${o.det}"`:'';const tag=o.who?`<span class="tag ${o.who}">${o.who==='ia'?'IA':'À toi'}</span>`:'';
+  return`<${a?`button type="button" ${a}`:'div'} class="hm-k${a?' go':''}${o.alert?' alert':''}${o.who?' w-'+o.who:''}">${tag}<span class="num">${n}</span><span class="lab">${esc(lab)}</span><span class="sub">${esc(sub)}</span></${a?'button':'div'}>`};
  const L=allContacts(),miens=L.filter(c=>c.email).length,pous=L.filter(c=>c.pushAt).length,tp=L.filter(toPush).length;
- if(!T){el.innerHTML=k(fmt(miens),'Mes prospects',`${fmt(pous)} poussés · ${fmt(tp)} à pousser`,{go:'suivi'});return}
- const tot=T.reduce((a,r)=>a+(+r.prospects||0),0),totP=T.reduce((a,r)=>a+(+r.pousses||0),0),socs=T.reduce((a,r)=>a+(+r.societes||0),0);
- el.innerHTML=[k(fmt(tot),'Prospects de l\'équipe',`${pl(socs,'société')} · ${fmt(totP)} poussés`,IS_ADMIN?{go:'equipe'}:{}),k(fmt(miens),'Mes prospects',`${fmt(pous)} poussés · ${fmt(tp)} à pousser`,{go:'suivi'}),
-  ...T.filter(r=>r.email!==ME).map(r=>k(fmt(+r.prospects||0),[r.prenom,r.nom].filter(Boolean).join(' ')||r.email,`${pl(+r.societes||0,'société')} · ${fmt(+r.pousses||0)} poussés`))].join('')}
+ let CO=[];try{CO=L.filter(c=>callOpen(c))}catch(e){}const COt=CO.filter(c=>c.tel||c.tel2).length;
+ const nB=(BES||[]).filter(besOpen).length,nBs=(BES||[]).filter(b=>besOpen(b)&&!b.etape).length;
+ const nPl=[...SOCS.values()].filter(d=>d&&d.ref&&(d.ref.statut||d.ref.portail)).length,nOff=(OFF||[]).filter(offOpen).length;
+ const tiles=[];
+ if(T){const tot=T.reduce((a,r)=>a+(+r.prospects||0),0),totP=T.reduce((a,r)=>a+(+r.pousses||0),0),socs=T.reduce((a,r)=>a+(+r.societes||0),0);
+  tiles.push(k(fmt(tot),'Prospects de l\'équipe',`${pl(socs,'société')} · ${fmt(totP)} poussés`,IS_ADMIN?{go:'equipe'}:{}))}
+ tiles.push(k(fmt(miens),'Mes prospects',`${fmt(pous)} poussés · ${fmt(tp)} à pousser · ouvrir la liste`,{go:'suivi'}),
+  k(fmt(CO.length),'Calls à passer',`${fmt(COt)} avec numéro · ouvrir la liste d'appels`,{det:'calls',who:'bm',alert:CO.length>0}),
+  k(fmt(nB),'Besoins en cours',nBs?`${fmt(nBs)} sans étape choisie`:'ouvrir le tableau des besoins',{go:'besoins',who:'bm'}),
+  k(fmt(nPl),'Plateformes achats','référencements suivis · portails',{go:'plateformes',who:'bm'}),
+  k(fmt(nOff),'Veille : offres repérées','missions où proposer un consultant',{go:'cons'}));
+ if(T)tiles.push(...T.filter(r=>r.email!==ME).map(r=>k(fmt(+r.prospects||0),[r.prenom,r.nom].filter(Boolean).join(' ')||r.email,`${pl(+r.societes||0,'société')} · ${fmt(+r.pousses||0)} poussés`)));
+ el.innerHTML=tiles.join('')}
 
 /* ---------- onglet Équipe (admins) : profils et attribution des comptes ---------- */
 async function loadEquipe(){const[a,b,c]=await Promise.all([sb.rpc('societes_equipe'),sb.rpc('acces_crees'),sb.from('profils').select('*').order('prenom')]);
@@ -2505,7 +2529,7 @@ async function start(session){if(STARTED)return;STARTED=true;
  db.collection('societes').onSnapshot(sn=>{const next=new Map();for(const x of sn.docs){next.set(x.id,x.data());known.add(x.id)}
   for(const[sl,v]of SOCS)if(!next.has(sl)&&pend.has(sl)&&!known.has(sl))next.set(sl,v);SOCS=next;ready.c||(ready.c=1,ready());render()},
   e=>{toast('Lecture des données impossible : '+(e.message||e.code));ready.c||(ready.c=1,ready())});
- auInit();
+ auInit();if(!PAGES.has(VIEW))setView('auto');
  sb.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_OUT')location.reload()});
  window.__pm={version:1,
   moi:()=>({email:ME,prenom:PROFIL.prenom,nom:PROFIL.nom,role:PROFIL.role}),
@@ -2538,6 +2562,25 @@ async function loadBoondFile(){try{const r=bucket('fichiers','shared').get('boon
  let s=null;try{const{data}=await sb.auth.getSession();s=data&&data.session}catch(e){}
  if(s)start(s);else showLogin();
 })();
+
+/* ---------- mise en page : un tableau de bord, le reste en fenêtres ---------- */
+function setView(v){if(v==='equipe'&&!IS_ADMIN)v='auto';
+ if(!['auto','reponses','suivi','besoins','reglages','equipe','synthese','plateformes','offre','ref','cons'].includes(v))v='auto';
+ const modal=!PAGES.has(v);if(!modal)BASE=v;VIEW=v;
+ for(const t of $$('[data-tab]'))t.setAttribute('aria-selected',String(t.dataset.tab===BASE));
+ for(const x of $$('.view')){const id=x.id.slice(2);x.hidden=!(id===v||(modal&&id===BASE));x.classList.toggle('as-modal',modal&&id===v)}
+ {const bg=$('#md-bg');if(bg)bg.hidden=!modal}document.body.classList.toggle('modal-open',modal);
+ try{if(!modal)localStorage.setItem('pmoe-tab',v)}catch(e){}
+ renderView();if(modal){const m=$('#v-'+v);m.scrollTop=0;const x=m.querySelector('.md-x');if(x)x.focus()}}
+const closeModal=()=>{if(!PAGES.has(VIEW))setView(BASE)};
+{const T={suivi:'Liste des prospects',reponses:'Réponses reçues',besoins:'Besoins',plateformes:'Plateformes achats',synthese:'Statistiques par semaine',offre:'Push de l\'offre',ref:'Référencement',cons:'Consultants et DT'};
+ for(const[v,t]of Object.entries(T)){const el=$('#v-'+v);if(!el)continue;el.setAttribute('role','dialog');el.setAttribute('aria-label',t);
+  el.insertAdjacentHTML('afterbegin',`<div class="md-bar"><span class="md-t">${esc(t)}</span><button type="button" class="btn sm md-x">Fermer ✕</button></div>`)}
+ document.body.insertAdjacentHTML('beforeend','<div id="md-bg" hidden></div>');
+ document.addEventListener('click',e=>{if(e.target.closest('.md-x')||e.target.id==='md-bg')closeModal()});
+ window.addEventListener('keydown',e=>{if(e.key==='Escape'&&!PANEL&&!PAGES.has(VIEW)){e.stopPropagation();closeModal()}},true);
+ document.addEventListener('click',e=>{const b=e.target.closest('[data-set-go]');if(!b)return;const x=SETS[b.dataset.setGo]||SETS.push;openPanel(x[0],x[1],false)});
+ const imp=$('#imp1');if(imp)imp.onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)startJob('Import de '+f.name,j=>runImport(j,f))};}
 
 }
 </script>
