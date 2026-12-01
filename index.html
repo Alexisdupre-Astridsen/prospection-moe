@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Prospection MOE</title>
+<title>SONAR · prospection Astridsen</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -279,7 +279,7 @@ body.gh #b-sync,body.gh #b-start,body.gh #start,body.gh #ex-host{display:none!im
 </head>
 <body>
 <div class="login" id="login" hidden><form class="lg-card" id="lg-f" novalidate>
- <h2>Prospection <span>MOE</span></h2>
+ <h2>SONAR <span>prospection</span></h2>
  <p class="lg-msg" id="lg-msg">Connecte-toi avec ton adresse Astridsen.</p>
  <label>Adresse mail<input type="email" id="lg-e" autocomplete="username" required></label>
  <label>Mot de passe<input type="password" id="lg-p" autocomplete="current-password" required minlength="8"></label>
@@ -287,7 +287,7 @@ body.gh #b-sync,body.gh #b-start,body.gh #start,body.gh #ex-host{display:none!im
  <button type="button" class="lk" id="lg-forgot">Mot de passe oublié ?</button>
 </form></div>
 <header class="top"><div class="top-in">
-  <h1>Prospection <span>MOE</span></h1>
+  <h1>SONAR <span>prospection</span></h1>
   <div class="sync"><span class="who" id="who" hidden></span><span id="chrome-st" class="chr" hidden></span><span id="sync-t">Connexion…</span><button class="btn sm" id="b-boond">Boond</button><button class="btn sm" id="b-sync" disabled>Synchroniser Outlook</button></div>
 </div>
 <nav class="tabs-in" role="tablist" aria-label="Parties">
@@ -2032,7 +2032,7 @@ function chromeState(){const st=(AU&&AU.state)||{};let best=null;
 function chromeDraw(){const el=$('#chrome-st');if(!el||!AU)return;const c=chromeState();if(!c){el.hidden=true;return}el.hidden=false;
  const h=new Date(c.at).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}),d=fdate(c.at).slice(0,5);
  el.className='chr '+(c.ok?'ok':'ko');el.textContent=c.ok?`Chrome opérationnel · ${d} ${h}`:`Chrome inaccessible · ${d} ${h}`;
- el.title=c.ok?'Les vagues automatiques ont accès à Chrome et à Outlook.':(c.msg||"Les vagues automatiques ne peuvent pas envoyer : la tâche planifiée tourne sans ton PC. Dans l'application Claude pour ordinateur, active « Exiger cet ordinateur » sur la tâche « Prospection MOE ». Les vagues ratées seront rattrapées.")}
+ el.title=c.ok?'Les vagues automatiques ont accès à Chrome et à Outlook.':(c.msg||"Les vagues automatiques ne peuvent pas envoyer : la tâche planifiée tourne sans ton PC. Dans l'application Claude pour ordinateur, active « Exiger cet ordinateur » sur ta tâche de prospection. Les vagues ratées seront rattrapées.")}
 function auNowPending(){const o=(ORDRES||[]).find(o=>o.type==='vague_maintenant'&&o.statut==='en_attente');if(!o)return null;const t=ts(o.demandeLe);for(const d of(AU&&AU.logs)||[])for(const v of d.vagues||[])if(v.debut&&ts(v.debut)>=t)return null;return o}
 function auNowBtn(id,cls){const p=auNowPending();return`<button class="btn primary ${cls||''}" id="${id}" ${p?'disabled title="Demande enregistrée le '+esc(fdate(p.demandeLe))+' : en attente du prochain passage (hh:12 ou hh:42)"':'title="Réactive les envois si besoin, recalcule la prochaine vague et la demande au pilote"'}>${p?'Vague demandée':'Relancer les pushs maintenant'}</button>`}
 function auNowBind(id){const b=$('#'+id);if(!b)return;b.onclick=async()=>{if(!db)return toast('Base indisponible');b.disabled=true;const now=new Date().toISOString(),st=(AU&&AU.state)||{};

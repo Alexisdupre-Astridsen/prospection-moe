@@ -1,6 +1,6 @@
-# Prospection MOE — version équipe
+# SONAR — prospection de l'équipe Astridsen
 
-Outil de prospection du pôle MOE d'Astridsen, partagé entre plusieurs profils.
+Outil de prospection d'Astridsen (push, relances, référencement, DT consultants, besoins), partagé entre plusieurs profils. En pendant de RADAR, l'outil de pilotage des projets.
 
 - **Page** : `index.html`, publiée par GitHub Pages (branche `main`, dossier racine).
 - **Données** : base Supabase, accessible seulement après connexion. Le dépôt ne contient aucune donnée de prospection.

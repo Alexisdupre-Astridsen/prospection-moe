@@ -41,7 +41,7 @@ rep('<div class="toast" id="toast" hidden></div>\n\n<script>\n{', '<div class="t
 # 3. écran de connexion, profil dans le bandeau, onglet Équipe
 rep('<body>\n', '''<body>
 <div class="login" id="login" hidden><form class="lg-card" id="lg-f" novalidate>
- <h2>Prospection <span>MOE</span></h2>
+ <h2>SONAR <span>prospection</span></h2>
  <p class="lg-msg" id="lg-msg">Connecte-toi avec ton adresse Astridsen.</p>
  <label>Adresse mail<input type="email" id="lg-e" autocomplete="username" required></label>
  <label>Mot de passe<input type="password" id="lg-p" autocomplete="current-password" required minlength="8"></label>
@@ -68,6 +68,10 @@ rep('''<section class="obj" aria-labelledby="hm-k-t">''', '''<section class="obj
 # 3b. pas de coordonnées personnelles dans le fichier public (remplies au démarrage depuis le profil)
 rep('testA:"alexis.dupre@astridsen.com, abdeljalil.alami@astridsen.com",','testA:"",')
 rep('signature:"Alexis DUPRE\\nResponsable pôle MOE - Energie\\n+33 6 49 11 28 66\\nalexis.dupre@astridsen.com\\n7 rue de Magdebourg – 75116 Paris\\nwww.astridsen.com",','signature:"",')
+# 3c. nouveau nom : SONAR (prospection de l'équipe Astridsen, en pendant de RADAR)
+rep('<title>Prospection MOE</title>','<title>SONAR · prospection Astridsen</title>')
+rep('<h1>Prospection <span>MOE</span></h1>','<h1>SONAR <span>prospection</span></h1>')
+s=s.replace("l'appli Prospection MOE","SONAR").replace("sur la tâche « Prospection MOE »","sur ta tâche de prospection")
 # 4. utilisateur connecté au lieu d'une adresse fixe
 JS=(here/'src/pm_supabase.js').read_text(encoding='utf-8')
 DECL=JS[JS.index('/*DECL*/'):JS.index('/*FINDECL*/')+len('/*FINDECL*/')]
