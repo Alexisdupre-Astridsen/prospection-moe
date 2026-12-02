@@ -133,5 +133,9 @@ s=s[:a]+JS+'\n'+(here/'src/pm_layout.js').read_text(encoding='utf-8')+s[b:]
 
 for bad in ['claude.use(',"fetch('boond.json'","'alexis.dupre@astridsen.com'"]:
     if bad in s: raise SystemExit('reste : '+bad)
+import time as _t
+BUILD=_t.strftime('%Y%m%d%H%M%S')
+s=s.replace("const BUILD='__BUILD__'","const BUILD='"+BUILD+"'")
+(here/'version.json').write_text('{"v":"'+BUILD+'"}\n',encoding='utf-8')
 (here/'index.html').write_text(s,encoding='utf-8')
 print('index.html', len(s), 'octets')

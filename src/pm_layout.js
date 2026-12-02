@@ -152,3 +152,10 @@ SETS.test=['Envoyer un mail test',()=>drawTestMail()];
 
 /* ---------- marque : écho sonar au clic ---------- */
 {const w=$('#wm');if(w)w.onclick=()=>{w.classList.remove('ping');void w.offsetWidth;w.classList.add('ping');clearTimeout(w._t);w._t=setTimeout(()=>w.classList.remove('ping'),2200)}}
+
+/* ---------- mise à jour : prévenir quand une nouvelle version est en ligne ---------- */
+{const BUILD='__BUILD__';
+ async function majVerif(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const{v}=await r.json();
+  if(v&&v!==BUILD&&!$('#maj')){document.body.insertAdjacentHTML('beforeend',`<div id="maj" role="status"><span>Une nouvelle version de SONAR est en ligne.</span><button type="button" class="btn sm gold" id="maj-go">Mettre à jour</button></div>`);
+   $('#maj-go').onclick=()=>location.replace(location.pathname+'?v='+encodeURIComponent(v))}}catch(e){}}
+ setTimeout(majVerif,4000);setInterval(majVerif,3*60e3);document.addEventListener('visibilitychange',()=>{if(!document.hidden)majVerif()})}
