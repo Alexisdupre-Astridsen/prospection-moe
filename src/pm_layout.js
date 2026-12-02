@@ -96,6 +96,7 @@ const TOUR=[
  ['#hm-eq .pv-me','Mes prospects',"Tous tes prospects par étape. Un clic sur une étape ouvre le tableau filtré ; « À appeler » ouvre directement la liste d'appels."],
  ['#au-top',"Envois de l'IA","L'IA envoie push, relances, demandes de référencement et DT depuis ta boîte, du lundi au vendredi. Tu peux la mettre en pause ou relancer une vague."],
  ['#hm-kpi',"Réglages de l'IA","Chaque case ouvre son mail type, ses références Astridsen et ses pièces jointes."],
+ ['#v-auto [data-set-go="test"]','Mail test',"Choisis push, relance, référencement ou DT consultant : tu vois le rendu, et l'IA t'envoie le mail dans ta boîte à sa prochaine vague, avec ta signature et les pièces jointes."],
  ['#hm-ret','Retour des pushs',"Les réponses qui attendent ta réponse, celles où tu attends leur retour, et les points que l'IA te remonte : rendez-vous, questions, validations Mailinblack."],
  ['#hm-perso','Prendre le relais',"Après la relance, c'est à toi : la liste d'appels (sur téléphone, un bouton Appeler par contact) et tes pistes, suivies par étape."],
  ['#t-reglages','Réglages',"Ton profil, la liste des références Astridsen, la cadence et le journal des vagues de l'IA. Tu peux relancer cette visite depuis le bouton « Visite guidée »."],
@@ -122,3 +123,29 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-tour]');if
 window.addEventListener('keydown',e=>{if(TOUR_I<0)return;if(e.key==='Escape'){e.stopPropagation();tourStop()}else if(e.key==='ArrowRight')tourGo(1);else if(e.key==='ArrowLeft')tourGo(-1)},true);
 window.addEventListener('scroll',()=>{if(TOUR_I>=0)tourPlace()},{passive:true});
 function tourAuto(n=0){try{if(localStorage.getItem('sonar-tour-'+ME))return}catch(e){return}setTimeout(()=>{if(!READY&&n<20)return tourAuto(n+1);if(READY&&VIEW==='auto'&&!PANEL&&TOUR_I<0)tourStart()},1500)}
+
+/* ---------- mail test envoyé à soi-même ---------- */
+function drawTestMail(kind){kind=kind||drawTestMail.k||'push';drawTestMail.k=kind;
+ const A=allContacts().filter(c=>c.email&&!c.excl),K0=(CONS||[]).filter(k=>k.dtId),K=K0.find(k=>k.id===drawTestMail.kid)||K0[0];
+ const ex={push:A.find(c=>{try{return toPush(c)}catch(e){return false}}),relance:A.find(c=>c.pushAt&&!c.relAt),ref:A.find(c=>c.refAt)}[kind]||A[0]||{soc:'Exemple SA',civ:'Monsieur',prenom:'Jean',nom:'Martin',email:'exemple@exemple.fr'};
+ let m=null;try{m=kind==='push'?pushMail(ex):kind==='relance'?relMail(ex):kind==='ref'?refMail(ex):K?consMail(ex,K):null}catch(e){m=null}
+ if(m){try{const sg=sigHtml();if(sg)m={...m,body:m.body.split(sg).join('')}}catch(e){}}
+ const pj={push:"Présentations pôle maîtrise d'œuvre et RADAR",relance:'aucune : la relance répond au premier mail',ref:"Présentation pôle maîtrise d'œuvre",cons:K?(K.dtNom||'DT du consultant'):'—'}[kind];
+ const T=(ORDRES||[]).filter(o=>String(o.type||'').startsWith('test_')).slice(0,4),setK={push:'push',relance:'relance',ref:'push',cons:'cons'}[kind];
+ B().innerHTML=`<div class="set">
+  <p class="note" style="margin-top:0">Le test part de ta boîte vers <b>${esc(ME)}</b> à la prochaine vague de l'IA, avec ta signature et les vraies pièces jointes. Le mail est rédigé comme pour ${esc([ex.civ,ex.prenom,ex.nom].filter(Boolean).join(' ')||'un prospect')}${ex.soc?` (${esc(ex.soc)})`:''}.</p>
+  <div class="cm-f" style="flex-wrap:wrap" role="radiogroup" aria-label="Type de mail">${[['push','Push'],['relance','Relance'],['ref','Demande de référencement'],['cons','Push DT consultant']].map(([v,l])=>`<button type="button" class="cm-fb${kind===v?' on':''}" data-tk="${v}" role="radio" aria-checked="${kind===v}">${l}</button>`).join('')}</div>
+  ${kind==='cons'&&K0.length>1?`<label class="fld" style="margin-top:10px"><span>Consultant</span><select id="tm-k">${K0.map(k=>`<option value="${esc(k.id)}"${K&&k.id===K.id?' selected':''}>${esc(consName(k))}</option>`).join('')}</select></label>`:''}
+  <div style="margin-top:12px">${m?mailBlock(m):'<p class="warn">Aucun consultant avec un DT : dépose un DT avant de tester ce mail.</p>'}</div>
+  <p class="note">Ta signature Outlook habituelle est ajoutée à l'envoi. Pièce jointe : ${esc(pj)}</p>
+  <div class="row"><button class="btn primary" id="tm-go" ${m?'':'disabled'}>M'envoyer ce test</button><button class="btn" data-set-go="${setK}">Modifier ce mail</button></div>
+  ${T.length?`<p class="note" style="margin-top:14px">Derniers tests : ${T.map(o=>`${esc({test_push:'push',test_relance:'relance',test_ref:'référencement',test_consultant:'DT'}[o.type]||o.type)} du ${esc(fdate(o.demandeLe))} · ${o.statut==='fait'?'envoyé':'en attente de la prochaine vague'}`).join(' ; ')}</p>`:''}</div>`;
+ B().querySelectorAll('[data-tk]').forEach(b=>b.onclick=()=>drawTestMail(b.dataset.tk));
+ const ks=$('#tm-k');if(ks)ks.onchange=()=>{drawTestMail.kid=ks.value;drawTestMail('cons')};
+ $('#tm-go').onclick=async e=>{const b=e.target;b.disabled=true;b.textContent='Enregistrement…';const t=kind==='cons'?'consultant':kind;
+  const id=new Date().toISOString().replace(/[^0-9]/g,'').slice(0,14)+'-test-'+t;
+  try{await dbRetry(()=>db.doc('ordres/'+id).set({type:'test_'+t,statut:'en_attente',demandeLe:new Date().toISOString(),nb:1,emails:[ex.email],destinataires:[ME],objet:'[TEST] '+m.subject,html:m.body,pj,
+    ...(kind==='cons'&&K?{consultantId:K.id,consultant:consName(K),dtId:K.dtId||'',dtNom:K.dtNom||''}:{})}));
+   toast('Test enregistré : il arrivera dans ta boîte à la prochaine vague de l\'IA',6000);drawTestMail(kind)}
+  catch(err){toast('Test non enregistré : '+errMsg(err),6000);b.disabled=false;b.textContent="M'envoyer ce test"}}}
+SETS.test=['Envoyer un mail test',()=>drawTestMail()];
