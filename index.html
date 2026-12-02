@@ -364,6 +364,10 @@ a.cm-call2{min-height:44px!important;font-size:15px!important;background:transpa
 .pv-me{cursor:default}.pv-hd{all:unset;cursor:pointer;display:flex;flex-direction:column;gap:6px}.pv-hd:focus-visible{outline:3px solid var(--gold);border-radius:8px}
 .pv-st{font:inherit;color:inherit;text-align:left;cursor:pointer;background:var(--soft);border:1px solid transparent;border-radius:8px;padding:6px 8px;font-size:13px}.pv-st b{display:block;font-size:17px}
 .pv-st:hover{border-color:var(--kaki)}.pv-st.hot{background:#fde7c2;color:#6b4300}
+.ro-ban{background:#fde7c2;color:#4a3000;border-radius:12px;padding:10px 14px;margin:0 0 14px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:15px}
+#voir{min-height:34px;border-radius:8px;border:1px solid rgb(255 255 255/.35);background:transparent;color:#f3f0e6;padding:0 8px;font:inherit;font-size:14px}#voir option{color:#1c1c1c}
+body.ro #pv-etoffer,body.ro #v-auto [data-set-go="profil"],body.ro #v-auto [data-set-go="test"],body.ro #au-top button,body.ro .cm-res,body.ro .cm-li,body.ro label:has(#imp1),body.ro .btn.primary,body.ro #tm-go,body.ro #mp-save,body.ro #mp-resgo,body.ro #rf-addf,body.ro [data-rf-del]{display:none!important}
+body.ro main input:not([type=search]),body.ro main select,body.ro main textarea,body.ro #sheet input:not([type=search]),body.ro #sheet select,body.ro #sheet textarea,body.ro [data-cs],body.ro .callsel,body.ro .callnote{pointer-events:none;opacity:.65}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -613,7 +617,7 @@ let ME=''; const OWN='@astridsen.com';
 /*DECL*/
 const SB_URL='https://nftqxmvwzvbrxmchtezt.supabase.co',SB_KEY='sb_publishable_1QmtCKGsOBXvpORjfPUl7w_XTfYwkJj';
 const PERSO=new Set(['config','auto','ordres']);
-let sb=null,PROFIL=null,IS_ADMIN=false,EQUIPE=[],REFS_EQ=[],RT='',STATS_EQ=null,STARTED=false;
+let VIEWAS='',sb=null,PROFIL=null,IS_ADMIN=false,EQUIPE=[],REFS_EQ=[],RT='',STATS_EQ=null,STARTED=false;
 const DBX={c:new Map(),L:new Set(),loaded:false,last:''},emitT={},EQ={socs:null,acces:null,f:'',q:'',sel:new Set()};
 const PAGES=new Set(['auto','reglages','equipe']);let BASE='auto';
 /*FINDECL*/
@@ -2388,9 +2392,9 @@ function sbErr(e){const m=String((e&&(e.message||e.msg||e.error_description))||e
  else if(/jwt|token/i.test(m))o.code='needs_reauth';
  else if(/fetch|network|timeout|load failed/i.test(m))o.code='unavailable';
  return o}
-function scopeOf(coll){return PERSO.has(coll)?ME:'shared'}
+function scopeOf(coll){return PERSO.has(coll)?(VIEWAS||ME):'shared'}
 function bucket(coll,scope){const k=(scope||scopeOf(coll))+'|'+coll;let m=DBX.c.get(k);if(!m)DBX.c.set(k,m=new Map());return m}
-function mineRow(coll,r){return coll!=='societes'||r.owner===ME}
+function mineRow(coll,r){return coll!=='societes'||r.owner===(VIEWAS||ME)}
 function fire(l){try{const m=bucket(l.coll);
  if(l.id!=null){const r=m.get(l.id);l.cb({id:l.id,exists:!!r,data:()=>r?JSON.parse(JSON.stringify(r.data)):undefined,metadata:{fromCache:false}})}
  else{const docs=[];for(const[id,r]of m)if(mineRow(l.coll,r))docs.push({id,data:()=>r.data});l.cb({docs,size:docs.length,empty:!docs.length,metadata:{fromCache:false}})}}catch(e){console.error(e)}}
@@ -2399,7 +2403,7 @@ function listen(l){DBX.L.add(l);if(DBX.loaded)setTimeout(()=>fire(l),0);return()
 function putRow(r){if(!r||!r.coll)return false;const m=bucket(r.coll,r.scope),o=m.get(r.id);if(o&&(o.version||0)>(r.version||0))return false;
  m.set(r.id,{data:r.data||{},owner:r.owner||'',version:r.version||0,maj:r.maj_le||''});if(r.maj_le&&r.maj_le>DBX.last)DBX.last=r.maj_le;return true}
 function docRef(path){const p=String(path).split('/'),coll=p[0],id=p.slice(1).join('/'),scope=scopeOf(coll);
- async function write(d,mode){const data=JSON.parse(JSON.stringify(d==null?{}:d));
+ async function write(d,mode){if(VIEWAS&&VIEWAS!==ME)throw{code:'permission-denied',message:'Lecture seule : tu consultes le profil de '+nomP(VIEWAS)};const data=JSON.parse(JSON.stringify(d==null?{}:d));
   const{data:res,error}=await sb.rpc('doc_write',{p_scope:scope,p_coll:coll,p_id:id,p_data:data,p_mode:mode});
   if(error)throw sbErr(error);
   const m=bucket(coll),o=m.get(id);
@@ -2408,23 +2412,23 @@ function docRef(path){const p=String(path).split('/'),coll=p[0],id=p.slice(1).jo
  return{id,path,
   set:(d,o)=>write(d,o&&o.merge?'merge':'set'),
   update:d=>write(d,'update'),
-  async delete(){const{error}=await sb.from('docs').delete().eq('scope',scope).eq('coll',coll).eq('id',id);if(error)throw sbErr(error);bucket(coll).delete(id);emit(coll)},
+  async delete(){if(VIEWAS&&VIEWAS!==ME)throw{code:'permission-denied',message:'Lecture seule'};const{error}=await sb.from('docs').delete().eq('scope',scope).eq('coll',coll).eq('id',id);if(error)throw sbErr(error);bucket(coll).delete(id);emit(coll)},
   async get(){const r=bucket(coll).get(id);return{id,exists:!!r,data:()=>r?JSON.parse(JSON.stringify(r.data)):undefined}},
   onSnapshot:(cb,eb)=>listen({coll,id,cb,eb})}}
 var DB={doc:docRef,collection:coll=>({doc:id=>docRef(coll+'/'+id),onSnapshot:(cb,eb)=>listen({coll,cb,eb})})};
 var COLS='scope,coll,id,owner,data,version,maj_le';
-async function loadAll(){let from=0;for(;;){const{data,error}=await sb.from('docs').select(COLS).in('scope',['shared',ME]).order('scope').order('coll').order('id').range(from,from+499);
+async function loadAll(){let from=0;for(;;){const{data,error}=await sb.from('docs').select(COLS).in('scope',['shared',VIEWAS]).order('scope').order('coll').order('id').range(from,from+499);
  if(error)throw sbErr(error);for(const r of data)putRow(r);if(data.length<500)break;from+=500}}
 async function poll(){if(!DBX.loaded)return;try{const since=new Date(ts(DBX.last||0)-5000).toISOString();
- const{data,error}=await sb.from('docs').select(COLS).in('scope',['shared',ME]).gt('maj_le',since).order('maj_le').limit(500);if(error)return;
+ const{data,error}=await sb.from('docs').select(COLS).in('scope',['shared',VIEWAS]).gt('maj_le',since).order('maj_le').limit(500);if(error)return;
  const C=new Set();for(const r of data)if(putRow(r))C.add(r.coll);C.forEach(emit)}catch(e){}}
-async function resync(){try{const seen=new Set();let from=0;for(;;){const{data,error}=await sb.from('docs').select('scope,coll,id').in('scope',['shared',ME]).order('scope').order('coll').order('id').range(from,from+999);if(error)return;
+async function resync(){try{const seen=new Set();let from=0;for(;;){const{data,error}=await sb.from('docs').select('scope,coll,id').in('scope',['shared',VIEWAS]).order('scope').order('coll').order('id').range(from,from+999);if(error)return;
   for(const r of data)seen.add(r.scope+'|'+r.coll+'|'+r.id);if(data.length<1000)break;from+=1000}
  const C=new Set();for(const[k,m]of DBX.c)for(const id of[...m.keys()])if(!seen.has(k+'|'+id)){m.delete(id);C.add(k.slice(k.indexOf('|')+1))}
  C.forEach(emit);poll()}catch(e){}}
 function rtStart(){sb.channel('docs-'+Math.random().toString(36).slice(2)).on('postgres_changes',{event:'*',schema:'public',table:'docs'},p=>{
   if(p.eventType==='DELETE'){const o=p.old||{};if(o.coll&&o.id!=null&&bucket(o.coll,o.scope).delete(o.id))emit(o.coll);return}
-  const r=p.new;if(!r||!r.coll||(r.scope!=='shared'&&r.scope!==ME))return;
+  const r=p.new;if(!r||!r.coll||(r.scope!=='shared'&&r.scope!==VIEWAS))return;
   if(r.data==null){poll();return}
   if(putRow(r))emit(r.coll)}).subscribe(st=>{RT=st})}
 
@@ -2434,12 +2438,15 @@ async function filtreProprio(groups,job){
  for(const sl of socs){const C=(groups[sl]||{}).contacts||{};for(const c of Object.values(C))if(c&&typeof c==='object'&&c.email)emails.push(String(c.email).toLowerCase().trim())}
  if(!socs.length)return;const own=new Map();
  for(let i=0;i<Math.max(socs.length,emails.length);i+=400){const{data,error}=await sb.rpc('proprietaires',{p_emails:emails.slice(i,i+400),p_socs:socs.slice(i,i+400)});if(error)throw sbErr(error);for(const r of data||[])own.set(r.type+':'+r.cle,r)}
- let skip=0;const qui=new Set();
+ let skip=0,nb=0;const qui=new Set();
+ const bo=c=>{try{const e=String(c.email||'').toLowerCase().trim();if(e&&((BOOND&&BOOND.emails&&BOOND.emails.has(e))||(BFILE&&BFILE.he&&BFILE.he.has(fnv('e:'+e)))))return true;const k=bKey(c.prenom,c.nom,c.soc);return!!(k&&((BOOND&&BOOND.noms&&BOOND.noms.has(k))||(BFILE&&BFILE.n&&BFILE.n.has(k))))}catch(e){return false}};
+ for(const sl of socs){const C=(groups[sl]||{}).contacts||{};for(const k of Object.keys(C)){const c=C[k];if(c&&typeof c==='object'&&c.email&&bo({...c,soc:c.soc||groups[sl].nom})){delete C[k];nb++}}}
+ if(nb){const t=`${pl(nb,'contact ignoré','contacts ignorés')} : déjà dans Boond`;if(job&&job.log)job.log(t);toast(t,6000)}
  for(const sl of socs){const o=own.get('societe:'+sl);
   if(o&&o.owner&&o.owner!==ME){skip+=Object.keys((groups[sl]||{}).contacts||{}).length||1;qui.add(o.prenom||o.owner);delete groups[sl];continue}
   const C=(groups[sl]||{}).contacts||{};for(const k of Object.keys(C)){const c=C[k];if(!c||typeof c!=='object'||!c.email)continue;const r=own.get('email:'+String(c.email).toLowerCase().trim());
    if(r&&r.owner&&r.owner!==ME){delete C[k];skip++;qui.add(r.prenom||r.owner)}}}
- if(skip){const t=`${pl(skip,'prospect ignoré','prospects ignorés')} : déjà attribués à ${[...qui].join(', ')}`;if(job&&job.log)job.log(t);toast(t,6000)}}
+ if(skip){const t=`${pl(skip,'prospect ignoré','prospects ignorés')} : déjà ${skip>1?'attribués':'attribué'} à ${[...qui].join(', ')}`;if(job&&job.log)job.log(t);toast(t,6000)}}
 
 /* ---------- références Astridsen (liste gérée par les admins) ---------- */
 function refKey(x){return norm(x).replace(/^(la|le|les|l)\s+|^l'/,'').replace(/[^a-z0-9]+/g,' ').trim()}
@@ -2497,7 +2504,7 @@ function drawEqKpi(){const el=$('#hm-eq');if(!el||el.contains(document.activeEle
    <dt>Zone</dt><dd>${E.cp?esc(E.cp)+(E.rayon?' · '+esc(E.rayon)+' km':''):'France'}</dd>
    <dt>Offres repérées</dt><dd>${fmt(nOff)} à exploiter</dd></dl>
   <div class="pv-b"><button class="btn sm" data-set-go="etoffer">Paramétrer la veille</button><button class="btn sm" id="pv-veille">Éditer la veille</button><button class="btn sm gold" id="pv-etoffer">Étoffer la liste</button><button class="btn sm" data-set-go="profil">Paramétrer mon profil</button></div></div>
- <div class="pv-me"><button type="button" class="pv-hd" data-svgo="all"><span class="num">${fmt(L.length)}</span><span class="lab">Mes prospects</span><span class="sub">${tot!=null?`Équipe : ${fmt(tot)} prospects · `:''}ouvrir le tableau de suivi</span></button>
+ <div class="pv-me"><button type="button" class="pv-hd" data-svgo="all"><span class="num">${fmt(L.length)}</span><span class="lab">${VIEWAS!==ME?'Prospects de '+esc(nomP(VIEWAS)):'Mes prospects'}</span><span class="sub">${tot!=null?`Équipe : ${fmt(tot)} prospects · `:''}ouvrir le tableau de suivi</span></button>
   <span class="pv-steps">${st.map(([k,l,v])=>`<button type="button" class="pv-st${k==='appel'&&v?' hot':''}" data-svgo="${k}">${esc(l)}<b>${fmt(v)}</b></button>`).join('')}</span>
   ${cnt.bounce||cnt.excl?`<span class="sub">${fmt(cnt.bounce||0)} non remis · ${fmt(cnt.excl||0)} écartés (Boond, exclusions)</span>`:''}</div>`;
  $('#pv-veille').onclick=()=>{setView('cons');setTimeout(()=>{const t=$('#off-t');if(t)t.scrollIntoView({block:'start'})},120)};
@@ -2588,9 +2595,11 @@ async function start(session){if(STARTED)return;STARTED=true;
  if(pe||!pr||!pr.actif){STARTED=false;await sb.auth.signOut();return showLogin(pr&&!pr.actif?'Ton profil est désactivé : contacte un administrateur.':'Aucun profil actif pour '+ME+' : demande à un administrateur de te créer.',true)}
  PROFIL=pr;IS_ADMIN=pr.role==='admin';document.body.classList.add('gh');
  {const{data}=await sb.from('profils').select('*').order('prenom');EQUIPE=data||[]}
+ {let v='';try{v=sessionStorage.getItem('sonar-voir')||''}catch(e){}VIEWAS=(v&&v!==ME&&EQUIPE.some(p=>p.email===v&&p.actif))?v:ME;
+  if(VIEWAS!==ME){document.body.classList.add('ro');$('main').insertAdjacentHTML('afterbegin',`<div class="ro-ban" role="status">Tu consultes le profil de <b>${esc(nomP(VIEWAS))}</b> en lecture seule : rien ne peut y être modifié. <button type="button" class="btn sm" id="ro-back">Revenir à mon profil</button></div>`);$('#ro-back').onclick=()=>{try{sessionStorage.removeItem('sonar-voir')}catch(e){}location.reload()}}}
  DEF.push.signature=[moiNom(),'Astridsen',ME,'7 rue de Magdebourg – 75116 Paris','www.astridsen.com'].join('\n');DEF.push.testA=ME;
  if(IS_ADMIN){$('#im-host').hidden=false;$('#im-go').onclick=importAncien}
- $('#who').innerHTML=`<b>${esc(moiNom())}</b>`;$('#who').hidden=false;$('#t-equipe').hidden=!IS_ADMIN;
+ {const oth=EQUIPE.filter(p=>p.actif&&p.email!==ME);$('#who').innerHTML=`<b>${esc(moiNom())}</b>${oth.length?`<select id="voir" aria-label="Profil affiché"><option value="">Mon profil</option>${oth.map(p=>`<option value="${esc(p.email)}"${VIEWAS===p.email?' selected':''}>Voir : ${esc(nomP(p.email))}</option>`).join('')}</select>`:''}`;const vs=$('#voir');if(vs)vs.onchange=()=>{try{vs.value?sessionStorage.setItem('sonar-voir',vs.value):sessionStorage.removeItem('sonar-voir')}catch(e){}location.reload()}}$('#who').hidden=false;$('#t-equipe').hidden=!IS_ADMIN;
  db=DB;
  try{await loadAll()}catch(e){$('#sync-t').textContent='Lecture des données impossible';toast('Lecture des données impossible : '+e.message,8000);return}
  DBX.loaded=true;rtStart();setInterval(poll,60e3);setInterval(resync,10*60e3);
@@ -2631,6 +2640,8 @@ async function start(session){if(STARTED)return;STARTED=true;
     groups[sl].contacts[k]={soc,prenom:x.prenom||'',nom:x.nom||'',poste:x.poste||x.titre||'',secteur:x.secteur||(x.dc?'Datacenter':''),accroche:x.accroche||'',civ:x.civ||'',email:e,source:source||'claude',addedAt:new Date().toISOString()};IDX.set(k,{sl,k});n++}
    const logs=[];await writeGrouped(groups,{log:t=>logs.push(t)},'Ajout');
    const ok=Object.values(groups).reduce((a,g)=>a+Object.keys(g.contacts||{}).length,0);return{ajoutes:ok,deja,ignores:n-ok,notes:logs}},
+  libres:async noms=>{const L=(noms||[]).map(n=>({nom:n,sl:slug(n)}));const{data,error}=await sb.rpc('proprietaires',{p_emails:[],p_socs:L.map(x=>x.sl)});if(error)throw sbErr(error);
+   const own=new Map((data||[]).map(r=>[r.cle,r]));return L.map(x=>{const o=own.get(x.sl),bs=(()=>{try{return boondSocKnown({soc:x.nom})}catch(e){return false}})();return{nom:x.nom,libre:!(o&&o.owner&&o.owner!==ME),proprietaire:o&&o.owner&&o.owner!==ME?(o.prenom||o.owner):'',boond:!!bs}})},
   stats:()=>{try{return auStats()}catch(e){return null}},
   rafraichir:()=>poll()}}
 async function loadBoondFile(){try{const r=bucket('fichiers','shared').get('boond');if(!r)return;const d=r.data||{};const sp=v=>new Set(String(v||'').split('\n').filter(Boolean));

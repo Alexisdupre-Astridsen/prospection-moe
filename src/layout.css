@@ -85,3 +85,7 @@ a.cm-call2{min-height:44px!important;font-size:15px!important;background:transpa
 .pv-me{cursor:default}.pv-hd{all:unset;cursor:pointer;display:flex;flex-direction:column;gap:6px}.pv-hd:focus-visible{outline:3px solid var(--gold);border-radius:8px}
 .pv-st{font:inherit;color:inherit;text-align:left;cursor:pointer;background:var(--soft);border:1px solid transparent;border-radius:8px;padding:6px 8px;font-size:13px}.pv-st b{display:block;font-size:17px}
 .pv-st:hover{border-color:var(--kaki)}.pv-st.hot{background:#fde7c2;color:#6b4300}
+.ro-ban{background:#fde7c2;color:#4a3000;border-radius:12px;padding:10px 14px;margin:0 0 14px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:15px}
+#voir{min-height:34px;border-radius:8px;border:1px solid rgb(255 255 255/.35);background:transparent;color:#f3f0e6;padding:0 8px;font:inherit;font-size:14px}#voir option{color:#1c1c1c}
+body.ro #pv-etoffer,body.ro #v-auto [data-set-go="profil"],body.ro #v-auto [data-set-go="test"],body.ro #au-top button,body.ro .cm-res,body.ro .cm-li,body.ro label:has(#imp1),body.ro .btn.primary,body.ro #tm-go,body.ro #mp-save,body.ro #mp-resgo,body.ro #rf-addf,body.ro [data-rf-del]{display:none!important}
+body.ro main input:not([type=search]),body.ro main select,body.ro main textarea,body.ro #sheet input:not([type=search]),body.ro #sheet select,body.ro #sheet textarea,body.ro [data-cs],body.ro .callsel,body.ro .callnote{pointer-events:none;opacity:.65}
