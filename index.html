@@ -2427,7 +2427,8 @@ function drawPerso0(){const el=$('#hm-perso');if(!el)return;const{calls,rdv,bes}
   <div class="ps-k"><div class="lab">Besoins obtenus <span class="mute" style="font-weight:500">· ${fmt(tot)} cette semaine</span></div><div class="ps-steps">${PS_B.map(([f,l])=>`<button type="button" class="ps-s go" data-tab-go="besoins"><span>${esc(l)}</span><b class="ps-n sm">${fmt(bes[f].length)}</b></button>`).join('')}</div>
   <div class="sub" style="margin-top:8px">${pl(nOpen,'besoin en cours','besoins en cours')}${nSans?` · ${fmt(nSans)} sans étape : choisis-la dans l'onglet Besoins`:''}</div></div></div>`;
  const r=el.querySelector('[data-ps-rdv]');if(r)r.onclick=()=>openPanel('RDV obtenus cette semaine',drawPersoRdv,true)}
-function drawHome(){drawEqKpi();const el=$('#hm-kpi');if(!el||!AU)return;const{s}=auStats(),ws=weekStart(),L=allContacts(),A=rlAutoSet(),st=AU.state||{};
+function drawHome(){try{drawEqKpi()}catch(e){window.__logErr&&__logErr('drawEqKpi : '+e.message,e.stack)}try{drawHome0()}catch(e){window.__logErr&&__logErr('drawHome : '+e.message,e.stack)}}
+function drawHome0(){const el=$('#hm-kpi');if(!el||!AU)return;const{s}=auStats(),ws=weekStart(),L=allContacts(),A=rlAutoSet(),st=AU.state||{};
  const obj=+(st.objectifSemaine||1000),rel=(s.relance||0)+(s.relance_ref||0)+(s.relance_cons||0),autoRep=(s.rep_refus||0)+(s.rep_transfert||0)+(s.redir||0);
  const repW=L.filter(c=>c.repAt&&ts(c.repLast||c.repAt)>=ws).length,rdvW=L.filter(c=>isRdv(c)&&ts(c.rdvAt||c.repAt)>=ws).length,bnc=Math.max(L.filter(c=>c.bounceAt&&ts(c.bounceAt)>=ws).length,s.bounce||0),todo=L.filter(toAnswer).length;
  $('#hm-w').textContent='· semaine du '+new Date(ws).toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit'});
@@ -2892,11 +2893,19 @@ SETS.test=['Envoyer un mail test',()=>drawTestMail()];
 {const w=$('#wm');if(w)w.onclick=()=>{w.classList.remove('ping');void w.offsetWidth;w.classList.add('ping');clearTimeout(w._t);w._t=setTimeout(()=>w.classList.remove('ping'),2200)}}
 
 /* ---------- mise à jour : prévenir quand une nouvelle version est en ligne ---------- */
-{const BUILD='20261202083056';
+{const BUILD='20261202083413';
  async function majVerif(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const{v}=await r.json();
   if(v&&v!==BUILD&&!$('#maj')){document.body.insertAdjacentHTML('beforeend',`<div id="maj" role="status"><span>Une nouvelle version de SONAR est en ligne.</span><button type="button" class="btn sm gold" id="maj-go">Mettre à jour</button></div>`);
    $('#maj-go').onclick=()=>location.replace(location.pathname+'?v='+encodeURIComponent(v))}}catch(e){}}
  setTimeout(majVerif,4000);setInterval(majVerif,3*60e3);document.addEventListener('visibilitychange',()=>{if(!document.hidden)majVerif()})}
+
+/* ---------- journal des erreurs de l'appli (pour diagnostiquer à distance) ---------- */
+{const sent=new Set();
+ function logErr(msg,stack){try{if(!sb||!ME)return;const k=String(msg).slice(0,200);if(sent.has(k)||sent.size>20)return;sent.add(k);
+  sb.from('docs').insert({scope:ME,coll:'erreurs',id:new Date().toISOString()+'-'+Math.random().toString(36).slice(2,6),data:{msg:k,stack:String(stack||'').slice(0,1500),vue:VIEW,ua:navigator.userAgent,build:(typeof BUILD!=='undefined'?BUILD:''),url:location.href}}).then(()=>{},()=>{})}catch(e){}}
+ window.addEventListener('error',e=>logErr(e.message,e.error&&e.error.stack));
+ window.addEventListener('unhandledrejection',e=>logErr('promesse : '+((e.reason&&e.reason.message)||e.reason),e.reason&&e.reason.stack));
+ window.__logErr=logErr}
 
 }
 </script>

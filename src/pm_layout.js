@@ -159,3 +159,11 @@ SETS.test=['Envoyer un mail test',()=>drawTestMail()];
   if(v&&v!==BUILD&&!$('#maj')){document.body.insertAdjacentHTML('beforeend',`<div id="maj" role="status"><span>Une nouvelle version de SONAR est en ligne.</span><button type="button" class="btn sm gold" id="maj-go">Mettre à jour</button></div>`);
    $('#maj-go').onclick=()=>location.replace(location.pathname+'?v='+encodeURIComponent(v))}}catch(e){}}
  setTimeout(majVerif,4000);setInterval(majVerif,3*60e3);document.addEventListener('visibilitychange',()=>{if(!document.hidden)majVerif()})}
+
+/* ---------- journal des erreurs de l'appli (pour diagnostiquer à distance) ---------- */
+{const sent=new Set();
+ function logErr(msg,stack){try{if(!sb||!ME)return;const k=String(msg).slice(0,200);if(sent.has(k)||sent.size>20)return;sent.add(k);
+  sb.from('docs').insert({scope:ME,coll:'erreurs',id:new Date().toISOString()+'-'+Math.random().toString(36).slice(2,6),data:{msg:k,stack:String(stack||'').slice(0,1500),vue:VIEW,ua:navigator.userAgent,build:(typeof BUILD!=='undefined'?BUILD:''),url:location.href}}).then(()=>{},()=>{})}catch(e){}}
+ window.addEventListener('error',e=>logErr(e.message,e.error&&e.error.stack));
+ window.addEventListener('unhandledrejection',e=>logErr('promesse : '+((e.reason&&e.reason.message)||e.reason),e.reason&&e.reason.stack));
+ window.__logErr=logErr}
