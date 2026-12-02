@@ -149,3 +149,6 @@ function drawTestMail(kind){kind=kind||drawTestMail.k||'push';drawTestMail.k=kin
    toast('Test enregistré : il arrivera dans ta boîte à la prochaine vague de l\'IA',6000);drawTestMail(kind)}
   catch(err){toast('Test non enregistré : '+errMsg(err),6000);b.disabled=false;b.textContent="M'envoyer ce test"}}}
 SETS.test=['Envoyer un mail test',()=>drawTestMail()];
+
+/* ---------- marque : écho sonar au clic ---------- */
+{const w=$('#wm');if(w)w.onclick=()=>{w.classList.remove('ping');void w.offsetWidth;w.classList.add('ping');clearTimeout(w._t);w._t=setTimeout(()=>w.classList.remove('ping'),2200)}}

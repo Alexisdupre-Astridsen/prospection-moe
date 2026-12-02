@@ -7,9 +7,7 @@
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="preload" href="fonts/archivo-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 /* VOICE: outil de travail d'un responsable de pôle, direct, chiffres d'abord
    IDEA: le pupitre de commande d'un chantier : trois commandes, trois compteurs
@@ -368,12 +366,87 @@ a.cm-call2{min-height:44px!important;font-size:15px!important;background:transpa
 #voir{min-height:34px;border-radius:8px;border:1px solid rgb(255 255 255/.35);background:transparent;color:#f3f0e6;padding:0 8px;font:inherit;font-size:14px}#voir option{color:#1c1c1c}
 body.ro #pv-etoffer,body.ro #v-auto [data-set-go="profil"],body.ro #v-auto [data-set-go="test"],body.ro #au-top button,body.ro .cm-res,body.ro .cm-li,body.ro label:has(#imp1),body.ro .btn.primary,body.ro #tm-go,body.ro #mp-save,body.ro #mp-resgo,body.ro #rf-addf,body.ro [data-rf-del]{display:none!important}
 body.ro main input:not([type=search]),body.ro main select,body.ro main textarea,body.ro #sheet input:not([type=search]),body.ro #sheet select,body.ro #sheet textarea,body.ro [data-cs],body.ro .callsel,body.ro .callnote{pointer-events:none;opacity:.65}
+/* SONAR · thème « instrument de bord »
+   Couleurs : ardoise #E9EDEA, panneau #FBFCFA, encre #17221C, forêt #2F3F36 (bandeau, marque Astridsen),
+   or #DFA23A (actions du BM), écho #2B6F73 (ce que fait l'IA). Typo : Archivo, largeur variable :
+   large pour la marque et les chiffres, normale pour le texte. Peu d'ombres, bords fins, rayons courts. */
+@font-face{font-family:"Archivo";font-style:normal;font-display:swap;font-weight:100 900;font-stretch:62% 125%;src:url(fonts/archivo-latin-standard-normal.woff2) format("woff2-variations");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Archivo";font-style:normal;font-display:swap;font-weight:100 900;font-stretch:62% 125%;src:url(fonts/archivo-latin-ext-standard-normal.woff2) format("woff2-variations");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+:root{
+ --bg:light-dark(#E9EDEA,#111915);--panel:light-dark(#FBFCFA,#18221D);--ink:light-dark(#17221C,#E4EBE6);
+ --mute:light-dark(#55625A,#9AAA9F);--line:light-dark(#CAD3CC,#2B3932);--soft:light-dark(#DEE5E0,#212D27);
+ --kaki:light-dark(#2F3F36,#A8BDAE);--band:light-dark(#22302A,#0C130F);--gold:#DFA23A;
+ --echo:light-dark(#2B6F73,#73B9B6);--echo-soft:light-dark(#D6E7E6,#1C3333)}
+body{font-family:"Archivo",system-ui,sans-serif;font-variation-settings:"wdth" 100;letter-spacing:.003em}
+.num,.hm-k .num,.au-c .num,.ps-n,.pv-me .num,.pv-steps b,.pv-st b,.sv-step .num{font-variation-settings:"wdth" 118;font-weight:750;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+/* bandeau */
+.top{background:var(--band);padding:18px max(5vw,16px) 0}
+.top-in{align-items:center}
+.wm{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:14px;color:#EEF2EE;position:relative;border-radius:10px}
+.wm:focus-visible{outline:3px solid var(--gold);outline-offset:6px}
+.wm-g{width:46px;height:46px;flex:none;overflow:visible}
+.wm-t{display:flex;flex-direction:column;gap:2px}
+h1 .wm-n{color:#EEF2EE}h1 .wm-s{color:#A9B8AE}
+.wm-n{font-size:clamp(30px,3.6vw,42px);line-height:1;font-weight:800;font-variation-settings:"wdth" 125;letter-spacing:.16em;display:flex}
+.wm-n i{font-style:normal;display:inline-block}
+.wm-s{font-size:13px;color:#A9B8AE;letter-spacing:.02em}
+.wm-ring{transform-origin:24px 24px;fill:none;stroke:var(--gold);stroke-width:1.6;opacity:0}
+.wm-sweep{transform-origin:24px 24px;opacity:0}
+.wm.ping .wm-ring{animation:wm-ring 1.5s cubic-bezier(.2,.6,.3,1) forwards}
+.wm.ping .wm-ring:nth-of-type(2){animation-delay:.22s}.wm.ping .wm-ring:nth-of-type(3){animation-delay:.44s}
+.wm.ping .wm-sweep{animation:wm-sweep 1.4s ease-out forwards}
+.wm.ping .wm-n i{animation:wm-echo .9s ease-out both;animation-delay:calc(.35s + var(--i)*.09s)}
+@keyframes wm-ring{0%{transform:scale(.3);opacity:.95}100%{transform:scale(3.2);opacity:0}}
+@keyframes wm-sweep{0%{transform:rotate(0);opacity:1}85%{opacity:.9}100%{transform:rotate(360deg);opacity:0}}
+@keyframes wm-echo{0%{color:inherit}35%{color:var(--gold);transform:translateY(-3px)}100%{color:inherit;transform:none}}
+@media (prefers-reduced-motion:reduce){.wm.ping .wm-ring,.wm.ping .wm-sweep,.wm.ping .wm-n i{animation:none}}
+.tabs-in{margin-top:14px}
+.tab{border-radius:8px 8px 0 0;color:#B9C6BD;font-weight:600;padding:11px 18px}
+.tab[aria-selected=true]{background:var(--bg);color:var(--ink)}
+.sync{color:#B9C6BD}
+#voir{border-color:#4E6156;color:#EEF2EE;background:#2B3B33}
+/* sections : titres sobres, filet discret, pas de cartes empilées */
+.obj{margin-top:34px}
+.obj h2,.md-t{font-variation-settings:"wdth" 108;font-weight:750;letter-spacing:-.005em}
+.obj-h{padding-bottom:10px;border-bottom:1px solid var(--line);margin-bottom:14px}
+.sec-ia,.sec-bm{border-left:0;padding-left:0}
+.sec-ia>.obj-h{border-bottom:2px solid var(--echo)}.sec-bm>.obj-h{border-bottom:2px solid var(--gold)}
+.legend{gap:8px 20px}
+/* étiquettes qui fait quoi */
+.tag{border-radius:4px;padding:1px 7px;font-size:11.5px;letter-spacing:0;font-weight:700}
+.tag.bm{background:transparent;color:light-dark(#8A5A0B,#E8B55A);box-shadow:inset 0 0 0 1.5px var(--gold)}
+.tag.ia{background:var(--echo);color:var(--panel)}
+/* cases */
+.hm-k,.au-c,.ps-k,.pv-card,.pv-me,.au-head,.cm,.mail{border-radius:8px;box-shadow:none}
+.hm-k{background:var(--panel);border:1px solid var(--line);padding:14px 16px 12px}
+.hm-k.go:hover,.pv-me:hover,.ps-k.go:hover{border-color:var(--kaki)}
+.hm-k.w-bm{border-left:3px solid var(--gold)}.hm-k.w-ia{border-left:3px solid var(--echo);background:linear-gradient(var(--panel),var(--panel)) padding-box}
+.hm-k .lab{font-weight:600}.hm-k .sub{color:var(--mute)}
+.hm-k.alert .num{color:light-dark(#9A3A1E,#F08A75)}
+.pv-card{background:transparent;border:1px solid var(--line)}
+.pv-card dl{grid-template-columns:8.5em 1fr}
+.pv-me{border-left:3px solid var(--kaki)}
+.pv-st{border-radius:6px;background:var(--soft)}
+.pv-st.hot{background:light-dark(#F6E4C1,#3A2E17);color:light-dark(#6B4300,#F0C77A)}
+.au-head{background:var(--panel)}
+.btn{border-radius:7px}
+.btn.gold{background:var(--gold);border-color:var(--gold);color:#1B1408}
+#b-tour{background:transparent!important;color:#F3D9A6!important;border-color:#7E6A3E!important}
+.info-l{border-left:3px solid var(--echo);padding:4px 0 4px 10px}
+.cm-soc{text-transform:none;letter-spacing:0;font-size:14px;font-weight:600}
+.cm-r.on{background:var(--kaki);border-color:var(--kaki);color:var(--panel)}
+.view.as-modal,.md-bar{background:var(--bg)}
+.view.as-modal{border-radius:10px}
+.tour-c{border-radius:10px}.tour-hl{border-radius:8px}
+@media (max-width:700px){.wm-g{width:36px;height:36px}.wm-n{font-size:26px;letter-spacing:.12em}.wm-s{display:none}.top{padding-top:12px}}
+.lg-card h2.lg-wm{font-variation-settings:"wdth" 125;letter-spacing:.16em;font-size:38px;margin:0}.lg-sub{margin:-8px 0 0;color:var(--mute);font-size:14px}.lg-card{border-radius:10px}
+@media (max-width:700px){.sync{gap:6px 8px}.sync .who{flex:1 1 100%}#voir{flex:1;min-width:0}#b-tour{min-height:34px}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
 <div class="login" id="login" hidden><form class="lg-card" id="lg-f" novalidate>
- <h2>SONAR <span>prospection</span></h2>
+ <h2 class="lg-wm">SONAR</h2><p class="lg-sub">Prospection Astridsen</p>
  <p class="lg-msg" id="lg-msg">Connecte-toi avec ton adresse Astridsen.</p>
  <label>Adresse mail<input type="email" id="lg-e" autocomplete="username" required></label>
  <label>Mot de passe<input type="password" id="lg-p" autocomplete="current-password" required minlength="8"></label>
@@ -381,7 +454,7 @@ body.ro main input:not([type=search]),body.ro main select,body.ro main textarea,
  <button type="button" class="lk" id="lg-forgot">Mot de passe oublié ?</button>
 </form></div>
 <header class="top"><div class="top-in">
-  <h1>SONAR <span>prospection</span></h1>
+  <h1 style="margin:0"><button type="button" class="wm" id="wm" aria-label="SONAR, prospection Astridsen"><svg class="wm-g" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21" fill="none" stroke="#EEF2EE" stroke-opacity=".25" stroke-width="1.5"/><circle cx="24" cy="24" r="13" fill="none" stroke="#EEF2EE" stroke-opacity=".45" stroke-width="1.5"/><circle class="wm-ring" cx="24" cy="24" r="8"/><circle class="wm-ring" cx="24" cy="24" r="8"/><circle class="wm-ring" cx="24" cy="24" r="8"/><path class="wm-sweep" d="M24 24 L24 3 A21 21 0 0 1 41 12 Z" fill="#DFA23A" fill-opacity=".35"/><circle cx="24" cy="24" r="4.5" fill="#DFA23A"/></svg><span class="wm-t"><span class="wm-n"><i style="--i:0">S</i><i style="--i:1">O</i><i style="--i:2">N</i><i style="--i:3">A</i><i style="--i:4">R</i></span><span class="wm-s">prospection Astridsen</span></span></button></h1>
   <div class="sync"><span class="who" id="who" hidden></span><button class="btn sm" id="b-tour" type="button">Visite guidée</button><span id="chrome-st" class="chr" hidden></span><span id="sync-t">Connexion…</span><button class="btn sm" id="b-boond">Boond</button><button class="btn sm" id="b-sync" disabled>Synchroniser Outlook</button></div>
 </div>
 <nav class="tabs-in" role="tablist" aria-label="Parties">
@@ -2527,7 +2600,7 @@ function drawEquipe(force){const h=$('#eq-host');if(!h||!IS_ADMIN)return;if(!for
  h.innerHTML=`<section class="obj" aria-labelledby="eq-p-t"><div class="obj-h"><h2 id="eq-p-t">Profils</h2></div>
   <table class="eq-t"><thead><tr><th>Nom</th><th>Adresse</th><th>Rôle</th><th>Accès</th><th style="text-align:right">Sociétés</th><th style="text-align:right">Prospects</th><th style="text-align:right">Poussés</th><th></th></tr></thead><tbody>
   ${EQUIPE.map(p=>{const a=EQ.acces&&EQ.acces.get(p.email),s=st(p.email);return`<tr${p.actif?'':' style="opacity:.55"'}><td><b>${esc([p.prenom,p.nom].filter(Boolean).join(' '))}</b></td><td>${esc(p.email)}</td><td>${p.role==='admin'?'Administrateur':'Membre'}</td><td>${!p.actif?'Désactivé':a?`Créé${a.derniere_connexion?' · vu le '+esc(fdate(a.derniere_connexion)):''}`:'Pas encore créé'}</td><td style="text-align:right">${fmt(+s.societes||0)}</td><td style="text-align:right">${fmt(+s.prospects||0)}</td><td style="text-align:right">${fmt(+s.pousses||0)}</td>
-   <td>${p.email===ME?'':`<div class="row" style="gap:6px;flex-wrap:nowrap"><button class="btn sm" data-eq-act="${esc(p.email)}">${p.actif?'Désactiver':'Réactiver'}</button>${a?`<button class="btn sm" data-eq-reinit="${esc(p.email)}">Réinitialiser l'accès</button>`:''}</div>`}</td></tr>`}).join('')}</tbody></table>
+   <td>${p.email===ME?'':`<div class="row" style="gap:6px;flex-wrap:nowrap">${p.actif?`<button class="btn sm" data-voir="${esc(p.email)}">Voir son profil</button>`:''}<button class="btn sm" data-eq-act="${esc(p.email)}">${p.actif?'Désactiver':'Réactiver'}</button>${a?`<button class="btn sm" data-eq-reinit="${esc(p.email)}">Réinitialiser l'accès</button>`:''}</div>`}</td></tr>`}).join('')}</tbody></table>
   <form id="eq-add" class="eq-add"><input id="eq-pr" placeholder="Prénom" required aria-label="Prénom"><input id="eq-no" placeholder="Nom" required aria-label="Nom"><input id="eq-em" type="email" placeholder="prenom.nom@astridsen.com" required aria-label="Adresse"><select id="eq-ro" aria-label="Rôle"><option value="membre">Membre</option><option value="admin">Administrateur</option></select><button class="btn sm gold">Créer le profil</button></form>
   <p class="hint" style="margin:8px 0 0">Une fois le profil créé, la personne ouvre la page, choisit « Première connexion » et crée son mot de passe avec cette adresse. « Réinitialiser l'accès » supprime son mot de passe : elle le recrée de la même façon.</p></section>
  <section class="obj" aria-labelledby="eq-s-t"><div class="obj-h"><h2 id="eq-s-t">Attribution des comptes <span class="mute" style="font-size:15px;font-weight:500">· ${pl(EQ.socs.length,'société')}</span></h2></div>
@@ -2546,6 +2619,7 @@ function drawEquipe(force){const h=$('#eq-host');if(!h||!IS_ADMIN)return;if(!for
  h.querySelectorAll('[data-eq-s]').forEach(c=>c.onchange=()=>{c.checked?EQ.sel.add(c.dataset.eqS):EQ.sel.delete(c.dataset.eqS);$('#eq-n').textContent=EQ.sel.size?pl(EQ.sel.size,'société sélectionnée','sociétés sélectionnées'):''});
  h.querySelectorAll('[data-eq-o]').forEach(s=>s.onchange=()=>attrib([s.dataset.eqO],s.value));
  $('#eq-go').onclick=()=>attrib([...EQ.sel],$('#eq-to').value);
+ h.querySelectorAll('[data-voir]').forEach(b=>b.onclick=()=>{try{sessionStorage.setItem('sonar-voir',b.dataset.voir)}catch(e){}location.reload()});
  h.querySelectorAll('[data-eq-act]').forEach(b=>b.onclick=async()=>{const p=EQUIPE.find(x=>x.email===b.dataset.eqAct);if(!p)return;
   const{error}=await sb.from('profils').update({actif:!p.actif}).eq('email',p.email);if(error)return toast('Non enregistré : '+sbErr(error).message,6000);toast(p.actif?'Profil désactivé':'Profil réactivé');loadEquipe();loadStatsEq()});
  h.querySelectorAll('[data-eq-reinit]').forEach(b=>b.onclick=async()=>{const e=b.dataset.eqReinit;if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Confirmer la réinitialisation';setTimeout(()=>{b.dataset.ok='';b.textContent="Réinitialiser l'accès"},5000);return}
@@ -2805,6 +2879,9 @@ function drawTestMail(kind){kind=kind||drawTestMail.k||'push';drawTestMail.k=kin
    toast('Test enregistré : il arrivera dans ta boîte à la prochaine vague de l\'IA',6000);drawTestMail(kind)}
   catch(err){toast('Test non enregistré : '+errMsg(err),6000);b.disabled=false;b.textContent="M'envoyer ce test"}}}
 SETS.test=['Envoyer un mail test',()=>drawTestMail()];
+
+/* ---------- marque : écho sonar au clic ---------- */
+{const w=$('#wm');if(w)w.onclick=()=>{w.classList.remove('ping');void w.offsetWidth;w.classList.add('ping');clearTimeout(w._t);w._t=setTimeout(()=>w.classList.remove('ping'),2200)}}
 
 }
 </script>
