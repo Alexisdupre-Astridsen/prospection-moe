@@ -2,11 +2,17 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SONAR · prospection Astridsen</title>
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#22302A">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="SONAR">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preload" href="fonts/archivo-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 /* VOICE: outil de travail d'un responsable de pôle, direct, chiffres d'abord
@@ -442,6 +448,7 @@ h1 .wm-n{color:#EEF2EE}h1 .wm-s{color:#A9B8AE}
 .lg-card h2.lg-wm{font-variation-settings:"wdth" 125;letter-spacing:.16em;font-size:38px;margin:0}.lg-sub{margin:-8px 0 0;color:var(--mute);font-size:14px}.lg-card{border-radius:10px}
 @media (max-width:700px){.sync{gap:6px 8px}.sync .who{flex:1 1 100%}#voir{flex:1;min-width:0}#b-tour{min-height:34px}}
 #maj{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));z-index:60;background:var(--band);color:#EEF2EE;border-radius:10px;padding:10px 12px 10px 16px;display:flex;gap:12px;align-items:center;box-shadow:0 10px 30px rgb(0 0 0/.3);font-size:15px;max-width:calc(100vw - 24px)}
+@media (display-mode:standalone){.top{padding-top:calc(14px + env(safe-area-inset-top))}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -2885,7 +2892,7 @@ SETS.test=['Envoyer un mail test',()=>drawTestMail()];
 {const w=$('#wm');if(w)w.onclick=()=>{w.classList.remove('ping');void w.offsetWidth;w.classList.add('ping');clearTimeout(w._t);w._t=setTimeout(()=>w.classList.remove('ping'),2200)}}
 
 /* ---------- mise à jour : prévenir quand une nouvelle version est en ligne ---------- */
-{const BUILD='20261202082631';
+{const BUILD='20261202083056';
  async function majVerif(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const{v}=await r.json();
   if(v&&v!==BUILD&&!$('#maj')){document.body.insertAdjacentHTML('beforeend',`<div id="maj" role="status"><span>Une nouvelle version de SONAR est en ligne.</span><button type="button" class="btn sm gold" id="maj-go">Mettre à jour</button></div>`);
    $('#maj-go').onclick=()=>location.replace(location.pathname+'?v='+encodeURIComponent(v))}}catch(e){}}
