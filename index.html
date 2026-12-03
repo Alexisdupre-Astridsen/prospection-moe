@@ -734,7 +734,7 @@ const PAGES=new Set(['auto','reglages','equipe']);let BASE='auto';
 /*FINDECL*/
 const START='2026-11-18T00:00:00Z';
 const MS='Microsoft 365', LU='Lusha';
-const PUSH_SUBJ=/x\s+Astridsen\s*:\s*ma[iî]trise/i, RE_PREFIX=/^\s*(re|tr|fw|fwd)\s*:/i;
+const PUSH_SUBJ=/x\s+Astridsen\s*:\s*(ma[iî]trise|assistance)/i, RE_PREFIX=/^\s*(re|tr|fw|fwd)\s*:/i;
 const REF_SUBJ=/r[ée]f[ée]rencement\s+Astridsen/i, CONS_SUBJ=/x\s+Astridsen\s*:\s*profil/i, CAMP=s=>PUSH_SUBJ.test(s||'')||REF_SUBJ.test(s||'')||CONS_SUBJ.test(s||'');
 const fmt=n=>new Intl.NumberFormat('fr-FR').format(n);
 const pl=(n,a,b)=>fmt(n)+' '+(n>1?(b||a.split(' ').map(w=>w+'s').join(' ')):a);
@@ -2982,7 +2982,7 @@ SETS.test=['Envoyer un mail test',()=>drawTestMail()];
 {const w=$('#wm');if(w)w.onclick=()=>{w.classList.remove('ping');void w.offsetWidth;w.classList.add('ping');clearTimeout(w._t);w._t=setTimeout(()=>w.classList.remove('ping'),2200)}}
 
 /* ---------- mise à jour : prévenir quand une nouvelle version est en ligne ---------- */
-{const BUILD='20261203164210';
+{const BUILD='20261203164347';
  async function majVerif(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const{v}=await r.json();
   if(v&&v!==BUILD&&!$('#maj')){document.body.insertAdjacentHTML('beforeend',`<div id="maj" role="status"><span>Une nouvelle version de SONAR est en ligne.</span><button type="button" class="btn sm gold" id="maj-go">Mettre à jour</button></div>`);
    $('#maj-go').onclick=()=>location.replace(location.pathname+'?v='+encodeURIComponent(v))}}catch(e){}}
