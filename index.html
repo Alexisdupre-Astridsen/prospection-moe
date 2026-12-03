@@ -1271,15 +1271,15 @@ const CH_MAX=20*1024*1024,CH_NMAX=5;
 const chKey=()=>'sonar-chat-vu-'+ME;
 const chList=()=>ORDRES.filter(o=>o.type==='chat').slice().sort((a,b)=>String(a.id).localeCompare(String(b.id)));
 const chSize=n=>n>=1048576?(Math.round(n/104857.6)/10).toLocaleString('fr-FR')+' Mo':Math.max(1,Math.round(n/1024))+' ko';
-function chNext(){const n=new Date(),c=new Date(n);c.setHours(0,12,0,0);for(let k=0;k<10*48;k++){if(c>n){const wd=c.getDay(),hm=c.getHours()*60+c.getMinutes();if(wd>0&&wd<6&&hm>=8*60+12&&hm<=17*60+42)return c}c.setMinutes(c.getMinutes()+30)}return null}
-function chWhen(){const c=chNext();if(!c)return'à la prochaine synchronisation';const n=new Date(),same=c.toDateString()===n.toDateString(),tm=new Date(n);tm.setDate(n.getDate()+1);
+function chNext(){const n=new Date(),c=new Date(n);c.setSeconds(0,0);for(let k=0;k<10*24*30;k++){c.setMinutes(c.getMinutes()+2);const wd=c.getDay(),hm=c.getHours()*60+c.getMinutes();if(wd>0&&wd<6&&hm>=8*60&&hm<19*60)return c}return null}
+function chWhen(){const c=chNext();if(c&&Math.abs(c-new Date())<36e5&&new Date().getHours()<19)return'dans 2 à 4 minutes';if(!c)return'à la prochaine ouverture';const n=new Date(),same=c.toDateString()===n.toDateString(),tm=new Date(n);tm.setDate(n.getDate()+1);
  const h=c.getHours()+'h'+String(c.getMinutes()).padStart(2,'0');return same?'vers '+h:c.toDateString()===tm.toDateString()?'demain vers '+h:c.toLocaleDateString('fr-FR',{weekday:'long'})+' vers '+h}
 function chText(s){return esc(s).replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" rel="noopener">$1</a>').replace(/\n/g,'<br>')}
 function chUnread(){let v='';try{v=localStorage.getItem(chKey())||''}catch(e){}return chList().filter(o=>o.reponduLe&&o.reponduLe>v).length}
 function chBadge(){const b=$('#ch-n');if(!b)return;const n=CH.open?0:chUnread();b.hidden=!n;b.textContent=n}
 function chSeen(){const L=chList().map(o=>o.reponduLe||'').filter(Boolean).sort();if(L.length)try{localStorage.setItem(chKey(),L[L.length-1])}catch(e){}chBadge()}
 function chDraw(){chBadge();if(!CH.open)return;const el=$('#ch-thread');if(!el)return;const L=chList(),ro=VIEWAS&&VIEWAS!==ME;
- const ST={en_attente:'Reçue, traitée '+chWhen(),en_cours:'Claude s\'en occupe',fait:'',refuse:'',annule:'Annulée'};
+ const ST={en_attente:'Reçue, prise en charge '+chWhen(),en_cours:'Claude s\'en occupe',fait:'',refuse:'',annule:'Annulée'};
  el.innerHTML=L.length?L.map(o=>{const pj=(o.pj||[]).map((f,i)=>`<button type="button" class="ch-f" data-ch-dl="${esc(o.id)}|${i}">${esc(f.nom)} <span>${chSize(f.taille||0)}</span></button>`).join('');
   const st=ST[o.statut]??'';
   return`<div class="ch-m me"><div class="ch-b">${chText(o.texte||'')}${pj?`<div class="ch-fs">${pj}</div>`:''}</div><div class="ch-meta">${fdate(o.demandeLe)}${st?' · '+st:''}${o.statut==='en_attente'&&!ro?` · <button type="button" class="lk" data-ch-x="${esc(o.id)}">Annuler</button>`:''}</div></div>`+
@@ -1307,7 +1307,7 @@ function chInit(){if($('#ch-open'))return;
  document.body.insertAdjacentHTML('beforeend',`<button type="button" class="ch-open" id="ch-open" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Demander à Claude<span class="ch-n" id="ch-n" hidden></span></button>
 <div class="sheet" id="ch" hidden><div class="sheet-in ch-in" role="dialog" aria-modal="true" aria-labelledby="ch-h">
  <header><h2 id="ch-h">Demander à Claude</h2><button class="icon" id="ch-x" aria-label="Fermer">✕</button></header>
- <p class="ch-how">Claude lit les demandes à chaque synchronisation, toutes les 30 minutes de 8h à 18h en semaine, et te répond ici.</p>
+ <p class="ch-how">Claude prend chaque demande en 2 à 4 minutes, de 8h à 19h en semaine, et te répond ici. Les demandes envoyées en dehors de ces heures sont traitées le jour ouvré suivant à partir de 8h.</p>
  <div class="ch-thread" id="ch-thread" aria-live="polite"></div>
  <p class="ch-how" id="ch-ro" hidden>Lecture seule : reviens à ton profil pour écrire à Claude.</p>
  <form class="ch-form" id="ch-form">
@@ -2982,7 +2982,7 @@ SETS.test=['Envoyer un mail test',()=>drawTestMail()];
 {const w=$('#wm');if(w)w.onclick=()=>{w.classList.remove('ping');void w.offsetWidth;w.classList.add('ping');clearTimeout(w._t);w._t=setTimeout(()=>w.classList.remove('ping'),2200)}}
 
 /* ---------- mise à jour : prévenir quand une nouvelle version est en ligne ---------- */
-{const BUILD='20261203160813';
+{const BUILD='20261203164210';
  async function majVerif(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const{v}=await r.json();
   if(v&&v!==BUILD&&!$('#maj')){document.body.insertAdjacentHTML('beforeend',`<div id="maj" role="status"><span>Une nouvelle version de SONAR est en ligne.</span><button type="button" class="btn sm gold" id="maj-go">Mettre à jour</button></div>`);
    $('#maj-go').onclick=()=>location.replace(location.pathname+'?v='+encodeURIComponent(v))}}catch(e){}}
