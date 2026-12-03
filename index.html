@@ -449,6 +449,36 @@ h1 .wm-n{color:#EEF2EE}h1 .wm-s{color:#A9B8AE}
 @media (max-width:700px){.sync{gap:6px 8px}.sync .who{flex:1 1 100%}#voir{flex:1;min-width:0}#b-tour{min-height:34px}}
 #maj{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));z-index:60;background:var(--band);color:#EEF2EE;border-radius:10px;padding:10px 12px 10px 16px;display:flex;gap:12px;align-items:center;box-shadow:0 10px 30px rgb(0 0 0/.3);font-size:15px;max-width:calc(100vw - 24px)}
 @media (display-mode:standalone){.top{padding-top:calc(14px + env(safe-area-inset-top))}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.ch-open{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));z-index:19;display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:0 20px 0 16px;border-radius:26px;border:2px solid var(--gold);background:var(--band);color:#EEF2EE;font:inherit;font-weight:700;font-size:15px;cursor:pointer;box-shadow:0 8px 24px rgb(0 0 0/.25)}
+.ch-open svg{width:22px;height:22px;color:var(--gold)}
+.ch-open:hover{background:var(--kaki)}.ch-open:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.ch-n{min-width:22px;height:22px;border-radius:11px;background:var(--gold);color:#17221C;font-size:13px;display:grid;place-items:center;padding:0 6px}
+body.ro .ch-open{opacity:.85}
+.ch-in{width:min(560px,100%)}
+.ch-how{margin:0;padding:10px 20px;font-size:13px;color:var(--mute);border-bottom:1px solid var(--line)}
+.ch-thread{flex:1;overflow-y:auto;padding:18px 20px;display:flex;flex-direction:column;gap:14px}
+.ch-m{display:flex;flex-direction:column;gap:4px;max-width:88%}
+.ch-m.me{align-self:flex-end;align-items:flex-end}.ch-m.cl{align-self:flex-start}
+.ch-b{padding:10px 14px;border-radius:14px;line-height:1.45;font-size:15px;overflow-wrap:anywhere}
+.ch-m.me .ch-b{background:var(--soft);border-bottom-right-radius:4px}
+.ch-m.cl .ch-b{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--echo);border-bottom-left-radius:4px}
+.ch-who{font-size:12px;font-weight:700;color:var(--echo)}
+.ch-meta{font-size:12px;color:var(--mute)}.ch-meta .lk{font-size:12px}
+.ch-fs{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.ch-f{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:4px 10px;font:inherit;font-size:13px;cursor:pointer;color:var(--ink)}.ch-f span{color:var(--mute)}
+.ch-empty{margin:auto 0;color:var(--mute);font-size:15px;line-height:1.5}
+.ch-form{border-top:1px solid var(--line);padding:12px 20px max(14px,env(safe-area-inset-bottom));display:grid;gap:10px;background:var(--panel)}
+.ch-form textarea{width:100%;resize:vertical;min-height:76px;max-height:40vh;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit;font-size:15px;background:var(--bg);color:var(--ink)}
+.ch-form textarea:focus-visible{outline:2px solid var(--echo);outline-offset:1px}
+.ch-sug{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.ch-sug button{flex:none;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:5px 12px;font:inherit;font-size:13px;cursor:pointer}
+.ch-sug button:hover{border-color:var(--echo)}
+.ch-act{display:flex;align-items:center;gap:10px}.ch-att{cursor:pointer}.ch-k{margin-left:auto;font-size:12px;color:var(--mute)}
+.ch-pj:empty,#ch-pj:empty{display:none}
+@media (max-width:700px){.ch-open{padding:0 16px 0 14px;min-height:48px;font-size:14px}.ch-k{display:none}.ch-act .btn.gold{margin-left:auto}.ch-m{max-width:94%}}
+@media print{.ch-open{display:none}}
+body.gh main{padding-bottom:88px}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -1235,7 +1265,66 @@ async function runImport(job,file){
 
 /* ---------- ordres pour Claude ---------- */
 let ORDRES=[];
-const OTYPE={push:'Push',ref:'Référencement',relance:'Relances',relance_ref:'Relances référencement',relance_cons:'Relances consultants',test_relance_ref:'Test relance référencement',test_relance_cons:'Test relance consultant',consultant:'Push consultant',recherche_ref:'Recherche démarche référencement',test_push:'Test push',test_ref:'Test référencement',test_relance:'Test relance',test_consultant:'Test push consultant',reponse:'Réponse',transfert:'Transfert (absence)',recherche_offres:'Recherche d\'offres d\'emploi',consultant_offre:'Consultant sur offre d\'emploi'};
+/* ---------- Demander à Claude (fil de discussion) ---------- */
+const CH={files:[],open:false,busy:false};
+const CH_MAX=20*1024*1024,CH_NMAX=5;
+const chKey=()=>'sonar-chat-vu-'+ME;
+const chList=()=>ORDRES.filter(o=>o.type==='chat').slice().sort((a,b)=>String(a.id).localeCompare(String(b.id)));
+const chSize=n=>n>=1048576?(Math.round(n/104857.6)/10).toLocaleString('fr-FR')+' Mo':Math.max(1,Math.round(n/1024))+' ko';
+function chNext(){const n=new Date(),c=new Date(n);c.setHours(0,12,0,0);for(let k=0;k<10*48;k++){if(c>n){const wd=c.getDay(),hm=c.getHours()*60+c.getMinutes();if(wd>0&&wd<6&&hm>=8*60+12&&hm<=17*60+42)return c}c.setMinutes(c.getMinutes()+30)}return null}
+function chWhen(){const c=chNext();if(!c)return'à la prochaine synchronisation';const n=new Date(),same=c.toDateString()===n.toDateString(),tm=new Date(n);tm.setDate(n.getDate()+1);
+ const h=c.getHours()+'h'+String(c.getMinutes()).padStart(2,'0');return same?'vers '+h:c.toDateString()===tm.toDateString()?'demain vers '+h:c.toLocaleDateString('fr-FR',{weekday:'long'})+' vers '+h}
+function chText(s){return esc(s).replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" rel="noopener">$1</a>').replace(/\n/g,'<br>')}
+function chUnread(){let v='';try{v=localStorage.getItem(chKey())||''}catch(e){}return chList().filter(o=>o.reponduLe&&o.reponduLe>v).length}
+function chBadge(){const b=$('#ch-n');if(!b)return;const n=CH.open?0:chUnread();b.hidden=!n;b.textContent=n}
+function chSeen(){const L=chList().map(o=>o.reponduLe||'').filter(Boolean).sort();if(L.length)try{localStorage.setItem(chKey(),L[L.length-1])}catch(e){}chBadge()}
+function chDraw(){chBadge();if(!CH.open)return;const el=$('#ch-thread');if(!el)return;const L=chList(),ro=VIEWAS&&VIEWAS!==ME;
+ const ST={en_attente:'Reçue, traitée '+chWhen(),en_cours:'Claude s\'en occupe',fait:'',refuse:'',annule:'Annulée'};
+ el.innerHTML=L.length?L.map(o=>{const pj=(o.pj||[]).map((f,i)=>`<button type="button" class="ch-f" data-ch-dl="${esc(o.id)}|${i}">${esc(f.nom)} <span>${chSize(f.taille||0)}</span></button>`).join('');
+  const st=ST[o.statut]??'';
+  return`<div class="ch-m me"><div class="ch-b">${chText(o.texte||'')}${pj?`<div class="ch-fs">${pj}</div>`:''}</div><div class="ch-meta">${fdate(o.demandeLe)}${st?' · '+st:''}${o.statut==='en_attente'&&!ro?` · <button type="button" class="lk" data-ch-x="${esc(o.id)}">Annuler</button>`:''}</div></div>`+
+  (o.reponse?`<div class="ch-m cl"><div class="ch-who">Claude</div><div class="ch-b">${chText(o.reponse)}</div><div class="ch-meta">${fdate(o.reponduLe)}</div></div>`:'')}).join('')
+  :`<div class="ch-empty"><p>Demande ce que tu veux à Claude : étoffer ta liste, changer un mail, relancer quelqu'un, envoyer une nouvelle présentation… Joins le fichier si ta demande en a besoin.</p></div>`;
+ el.scrollTop=el.scrollHeight;
+ el.querySelectorAll('[data-ch-x]').forEach(b=>b.onclick=async()=>{try{await dbRetry(()=>db.doc('ordres/'+b.dataset.chX).update({statut:'annule'}))}catch(e){toast('Annulation impossible : '+(e.message||e))}});
+ el.querySelectorAll('[data-ch-dl]').forEach(b=>b.onclick=async()=>{const[id,i]=b.dataset.chDl.split('|'),o=ORDRES.find(x=>x.id===id),f=o&&(o.pj||[])[+i];if(!f)return;
+  const{data,error}=await sb.storage.from('pj').createSignedUrl(f.path,600,{download:f.nom});if(error||!data)return toast('Fichier introuvable');window.open(data.signedUrl,'_blank','noopener')});
+ chSeen()}
+function chFiles(){const el=$('#ch-pj');el.innerHTML=CH.files.map((f,i)=>`<span class="chip">${esc(f.name)} · ${chSize(f.size)}<button type="button" aria-label="Retirer ${esc(f.name)}" data-ch-rm="${i}">✕</button></span>`).join('');
+ el.querySelectorAll('[data-ch-rm]').forEach(b=>b.onclick=()=>{CH.files.splice(+b.dataset.chRm,1);chFiles()})}
+function chOpen(){CH.open=true;$('#ch').hidden=false;const ro=VIEWAS&&VIEWAS!==ME;$('#ch-form').hidden=!!ro;$('#ch-ro').hidden=!ro;chDraw();if(!ro)setTimeout(()=>$('#ch-t').focus(),50)}
+function chClose(){CH.open=false;$('#ch').hidden=true;chBadge();$('#ch-open').focus()}
+async function chSend(e){if(e)e.preventDefault();if(CH.busy)return;const t=$('#ch-t').value.trim();if(!t&&!CH.files.length)return toast('Écris ta demande');
+ if(!db||!sb)return toast('Base indisponible');CH.busy=true;const b=$('#ch-go');b.disabled=true;b.textContent=CH.files.length?'Envoi des fichiers…':'Envoi…';
+ const now=new Date().toISOString(),id=now.replace(/[^0-9]/g,'').slice(0,14)+'-chat',pj=[];
+ try{for(const f of CH.files){const nm=f.name.normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^\w.\-]+/g,'_').slice(-120),path=ME+'/'+id+'/'+nm;
+   const{error}=await sb.storage.from('pj').upload(path,f,{contentType:f.type||'application/octet-stream',upsert:false});if(error)throw error;pj.push({nom:f.name,path,taille:f.size,mime:f.type||''})}
+  await dbRetry(()=>db.doc('ordres/'+id).set({type:'chat',statut:'en_attente',demandeLe:now,nb:0,texte:t,pj,par:ME}));
+  $('#ch-t').value='';CH.files=[];chFiles();toast('Demande envoyée à Claude : traitée '+chWhen())}
+ catch(err){toast('Envoi impossible : '+(err.message||err),8000)}
+ finally{CH.busy=false;b.disabled=false;b.textContent='Envoyer'}}
+function chInit(){if($('#ch-open'))return;
+ document.body.insertAdjacentHTML('beforeend',`<button type="button" class="ch-open" id="ch-open" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Demander à Claude<span class="ch-n" id="ch-n" hidden></span></button>
+<div class="sheet" id="ch" hidden><div class="sheet-in ch-in" role="dialog" aria-modal="true" aria-labelledby="ch-h">
+ <header><h2 id="ch-h">Demander à Claude</h2><button class="icon" id="ch-x" aria-label="Fermer">✕</button></header>
+ <p class="ch-how">Claude lit les demandes à chaque synchronisation, toutes les 30 minutes de 8h à 18h en semaine, et te répond ici.</p>
+ <div class="ch-thread" id="ch-thread" aria-live="polite"></div>
+ <p class="ch-how" id="ch-ro" hidden>Lecture seule : reviens à ton profil pour écrire à Claude.</p>
+ <form class="ch-form" id="ch-form">
+  <div class="ch-sug"><button type="button" data-ch-s="Lance de suite la demande pour étoffer ma liste de prospects.">Étoffer ma liste</button><button type="button" data-ch-s="Modifie le mail de push comme ceci : ">Modifier le mail de push</button><button type="button" data-ch-s="Utilise la présentation jointe dans mes prochains push à la place de l'actuelle.">Nouvelle présentation</button></div>
+  <label class="sr" for="ch-t">Ta demande</label><textarea id="ch-t" rows="3" placeholder="Ta demande à Claude…"></textarea>
+  <div class="chips" id="ch-pj"></div>
+  <div class="ch-act"><label class="btn sm ch-att">Joindre un fichier<input type="file" id="ch-f" multiple hidden></label><span class="ch-k">Ctrl + Entrée pour envoyer</span><button class="btn gold" id="ch-go" type="submit">Envoyer</button></div>
+ </form>
+</div></div>`);
+ $('#ch-open').onclick=chOpen;$('#ch-x').onclick=chClose;$('#ch').addEventListener('click',e=>{if(e.target.id==='ch')chClose()});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&CH.open)chClose()});
+ $('#ch-form').onsubmit=chSend;$('#ch-t').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey))chSend(e)});
+ $('#ch-f').onchange=e=>{for(const f of e.target.files){if(CH.files.length>=CH_NMAX){toast(CH_NMAX+' fichiers au plus par demande');break}if(f.size>CH_MAX){toast(f.name+' dépasse 20 Mo');continue}CH.files.push(f)}e.target.value='';chFiles()};
+ $$('[data-ch-s]').forEach(b=>b.onclick=()=>{const t=$('#ch-t');t.value=b.dataset.chS;t.focus();t.setSelectionRange(t.value.length,t.value.length)});
+ chBadge()}
+
+const OTYPE={push:'Push',ref:'Référencement',relance:'Relances',relance_ref:'Relances référencement',relance_cons:'Relances consultants',test_relance_ref:'Test relance référencement',test_relance_cons:'Test relance consultant',consultant:'Push consultant',recherche_ref:'Recherche démarche référencement',test_push:'Test push',test_ref:'Test référencement',test_relance:'Test relance',test_consultant:'Test push consultant',reponse:'Réponse',transfert:'Transfert (absence)',recherche_offres:'Recherche d\'offres d\'emploi',chat:'Demande à Claude',consultant_offre:'Consultant sur offre d\'emploi'};
 function ordersHtml(types){const L=ORDRES.filter(o=>!types||types.includes(String(o.type||'').replace(/^test_/,''))).slice(0,6);if(!L.length)return'';const st={en_attente:['En attente de Claude','p-todo'],en_cours:['En cours d\'envoi','p-rel'],fait:['Envoyé','p-push'],erreur:['Erreur','p-err']};
  return`<table class="stack" style="margin-bottom:14px"><thead><tr><th>Ordre</th><th>Type</th><th style="text-align:right">Mails</th><th>Statut</th><th>Note</th></tr></thead><tbody>${L.map(o=>{const[t,c]=st[o.statut]||[o.statut,''];return`<tr><td>${fdate(o.demandeLe)}</td><td>${OTYPE[o.type]||esc(o.type)}${o.consultant?' · '+esc(o.consultant):''}</td><td style="text-align:right">${o.envoyes!=null?fmt(o.envoyes)+'/':''}${fmt(o.nb||0)}</td><td><span class="pill ${c}">${t}</span></td><td>${esc(o.note||'')}</td></tr>`}).join('')}</tbody></table>`}
 
@@ -2683,7 +2772,7 @@ async function start(session){if(STARTED)return;STARTED=true;
  DEF.push.signature=[moiNom(),'Astridsen',ME,'7 rue de Magdebourg – 75116 Paris','www.astridsen.com'].join('\n');DEF.push.testA=ME;
  if(IS_ADMIN){$('#im-host').hidden=false;$('#im-go').onclick=importAncien}
  {const oth=EQUIPE.filter(p=>p.actif&&p.email!==ME);$('#who').innerHTML=`<b>${esc(moiNom())}</b>${oth.length?`<select id="voir" aria-label="Profil affiché"><option value="">Mon profil</option>${oth.map(p=>`<option value="${esc(p.email)}"${VIEWAS===p.email?' selected':''}>Voir : ${esc(nomP(p.email))}</option>`).join('')}</select>`:''}`;const vs=$('#voir');if(vs)vs.onchange=()=>{try{vs.value?sessionStorage.setItem('sonar-voir',vs.value):sessionStorage.removeItem('sonar-voir')}catch(e){}location.reload()}}$('#who').hidden=false;$('#t-equipe').hidden=!IS_ADMIN;
- db=DB;
+ db=DB;chInit();
  try{await loadAll()}catch(e){$('#sync-t').textContent='Lecture des données impossible';toast('Lecture des données impossible : '+e.message,8000);return}
  DBX.loaded=true;rtStart();setInterval(poll,60e3);setInterval(resync,10*60e3);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)poll()});
@@ -2692,7 +2781,7 @@ async function start(session){if(STARTED)return;STARTED=true;
  let got=0;const tm=setTimeout(()=>{if(!READY)$('#sync-t').textContent='Les données tardent à arriver…'},10000);
  const ready=()=>{if(++got<3)return;if(!READY){READY=true;clearTimeout(tm);render()}};
  db.doc('config/settings').onSnapshot(sn=>{S=deepMerge(JSON.parse(JSON.stringify(DEF)),sn.exists?sn.data():{});ready.s||(ready.s=1,ready());render()},e=>{ready.s||(ready.s=1,ready())});
- db.collection('ordres').onSnapshot(sn=>{ORDRES=sn.docs.map(x=>({id:x.id,...x.data()})).sort((a,b)=>String(b.id).localeCompare(String(a.id)));if(PANEL&&PANEL.live)PANEL.draw();if(AU&&AU.state)auDraw()},e=>{});
+ db.collection('ordres').onSnapshot(sn=>{ORDRES=sn.docs.map(x=>({id:x.id,...x.data()})).sort((a,b)=>String(b.id).localeCompare(String(a.id)));if(PANEL&&PANEL.live)PANEL.draw();if(AU&&AU.state)auDraw();chDraw()},e=>{});
  db.collection('offres').onSnapshot(sn=>{OFF=sn.docs.map(x=>({...x.data(),id:x.id}));drawOffres()},e=>{});
  db.collection('besoins').onSnapshot(sn=>{BES=sn.docs.map(x=>({id:x.id,...x.data()}));render();drawBesSyn()},e=>{});
  db.collection('consultants').onSnapshot(sn=>{CONS=sn.docs.map(x=>({id:x.id,...x.data()})).sort((a,b)=>ts(b.addedAt)-ts(a.addedAt));render();if(PANEL&&PANEL.live)PANEL.draw()},e=>{});
@@ -2893,7 +2982,7 @@ SETS.test=['Envoyer un mail test',()=>drawTestMail()];
 {const w=$('#wm');if(w)w.onclick=()=>{w.classList.remove('ping');void w.offsetWidth;w.classList.add('ping');clearTimeout(w._t);w._t=setTimeout(()=>w.classList.remove('ping'),2200)}}
 
 /* ---------- mise à jour : prévenir quand une nouvelle version est en ligne ---------- */
-{const BUILD='20261202083413';
+{const BUILD='20261203160813';
  async function majVerif(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const{v}=await r.json();
   if(v&&v!==BUILD&&!$('#maj')){document.body.insertAdjacentHTML('beforeend',`<div id="maj" role="status"><span>Une nouvelle version de SONAR est en ligne.</span><button type="button" class="btn sm gold" id="maj-go">Mettre à jour</button></div>`);
    $('#maj-go').onclick=()=>location.replace(location.pathname+'?v='+encodeURIComponent(v))}}catch(e){}}
