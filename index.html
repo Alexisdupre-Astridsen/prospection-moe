@@ -848,7 +848,7 @@ async function saveMeta(f){META={...META,...f};if(db)await dbRetry(()=>db.doc('c
 function refsFor(sect){return refsOk(refsRaw(sect))}
 function refsRaw(sect){let star='';for(const l of String(S.push.refs||'').split('\n')){const i=l.indexOf('=');if(i<0)continue;const k=l.slice(0,i).trim(),v=l.slice(i+1).trim();if(k==='*'){star=v;continue}if(k&&sect&&norm(sect).includes(norm(k)))return v}return star}
 function docsHtml(){const d=(S.push.docs||[]).filter(x=>x.actif&&String(x.url||'').trim());if(!d.length)return'';const L=d.map(x=>`<a href="${esc(x.url.trim())}">${esc(x.nom)}</a>`);const l=L.length===1?L[0]:L.slice(0,-1).join(', ')+' et '+L[L.length-1];return(d.length===1?S.push.phrase1:S.push.phraseN).replace('{liens}',l)}
-function vars(c,x){const r=((SOCS.get(c._sl)||{}).ref)||{},po=String(r.portail||'').trim(),R=S.ref||DEF.ref;return{portail:po,question:po?String(R.qPortail||'').replace('{portail}',po):String(R.qSans||''),civilite:c.civ||c.prenom||'',nom:c.nom||'',prenom:c.prenom||'',societe:c.soc||'',poste:c.poste||'',references:refsFor(c.secteur)||'Enedis, la RATP et VINCI Autoroutes',accroche:c.accroche||S.push.accroche,...(x||{})}}
+function vars(c,x){const r=((SOCS.get(c._sl)||{}).ref)||{},po=String(r.portail||'').trim(),R=S.ref||DEF.ref;return{portail:po,question:po?String(R.qPortail||'').replace('{portail}',po):String(R.qSans||''),civilite:c.civ||c.prenom||'',nom:c.nom||'',prenom:c.prenom||'',societe:c.soc||'',poste:c.poste||'',references:refsFor(c.secteur)||'Enedis, la RATP et VINCI Autoroutes',accroche:c.accroche||S.push.accroche,sujet:c.sujet||c.soc||'',projet:c.phraseProjet||'',cible:c.phraseCiblee||'',interesse:c.civ==='Madame'?'intéressée':c.civ==='Monsieur'?'intéressé':'intéressés',perimetre:c.projetUrl?'sur ce projet ou sur vos autres opérations':'sur vos projets en cours',...(x||{})}}
 const elide=s=>String(s).replace(/\b([DdLl])[eé]? ([AEIOUYÉÈÊÂÎÔ])/g,(m,a,b)=>m.startsWith(a+'e ')||m.startsWith(a+'a ')?a+"'"+b:m);
 function fillText(t,c,x){const v=vars(c,x);return elide(String(t||'').replace(/\{(\w+)\}/g,(m,k)=>k in v?v[k]:'').replace(/ {2,}/g,' ').trim())}
 function fillHtml(t,c,x){
@@ -2129,7 +2129,7 @@ function collect(root,base){const o=JSON.parse(JSON.stringify(base||S));root.que
 function drawSetPush(D){
  D=D||JSON.parse(JSON.stringify(S));const P=D.push,c0=pickBatch(allContacts(),toPush,1).batch[0]||{soc:'Exemple SA',civ:'Monsieur',nom:'Martin',secteur:'Tertiaire',accroche:''};
  B().innerHTML=`<form class="set" id="fs">
- <fieldset><legend>Mail type</legend>${field('Objet','push.objet',P.objet)}${field('Corps du mail','push.corps',P.corps,'area','Variables : {civilite} {nom} {prenom} {societe} {poste} {references} {accroche} {documents}')}
+ <fieldset><legend>Mail type</legend>${field('Objet','push.objet',P.objet)}${field('Corps du mail','push.corps',P.corps,'area','Variables : {civilite} {nom} {prenom} {societe} {poste} {references} {accroche} {documents} ; contacts personnalisés : {sujet} {projet} {cible} {interesse} {perimetre}')}
  <div class="rf-lab"><span>Références citées</span>${refsEditor(P.refs)}</div>
  ${field('Accroche par défaut','push.accroche',P.accroche,'text','Utilisée quand le contact n\'a pas d\'accroche propre dans la liste.')}</fieldset>
  <fieldset><legend>Mail référencement (grands comptes)</legend>${field('Objet','ref.objet',D.ref.objet,'text','Garder « référencement Astridsen » : c\'est ce qui permet à l\'appli de suivre ces mails à part.')}${field('Corps du mail','ref.corps',D.ref.corps,'area','Variables : {civilite} {nom} {societe} {question}')}
@@ -2281,10 +2281,10 @@ async function auPlan(force){
   const cut=Date.now()-14*864e5,K=CONS.filter(k=>k.actif!==false&&k.dtId),L=K.map(k=>({k,q:all.filter(c=>consOk(c,k.id)&&(!consLastAt(c)||ts(consLastAt(c))<cut)).sort(byOrd)}));
   n=0;for(let i=0,stop=false;!stop&&n<pv.cons;i++){stop=true;for(const x of L){if(n>=pv.cons)break;const c=x.q[i];if(!c)continue;stop=false;const v=consVars(x.k);
    if(add(c,'cons',{subject:fillText(C.objet,c,v),html:fillHtml(C.corps,c,v)},{pj:'dt',dtId:x.k.dtId,dtNom:x.k.dtNom||'DT.pdf',consultantId:x.k.id,consultant:consName(x.k)}))n++}}
-  n=0;for(const c of all.filter(toPush).sort(byOrd)){if(n>=pv.push)break;if(add(c,'push',{subject:fillText(S.push.objet,c),html:fillHtml(S.push.corps,c)},{pj:'moe+radar'}))n++}
+  n=0;for(const c of all.filter(toPush).sort(byOrd)){if(n>=pv.push)break;if(S.push.consigne&&!c.phraseCiblee)continue;if(add(c,'push',{subject:fillText(S.push.objet,c),html:fillHtml(S.push.corps,c)},{pj:c.plaquette?'plaquette:'+c.plaquette:'moe+radar'}))n++}
   const IX=index();
   for(const q of(AU.queue||[])){if(n>=pv.push)break;const id=IX.get(ekey(q.email||''));if(id){const c0=((SOCS.get(id.sl)||{}).contacts||{})[id.k];if(c0&&(c0.pushAt||c0.repAt||c0.bounceAt||c0.excl||inBoond(c0)))continue}
-   const c={...q,secteur:q.dc?'Datacenter':(q.secteur||''),poste:q.titre||''};if(inBoond(c)||socNoPush(c))continue;if(add(c,'push',{subject:fillText(S.push.objet,c),html:fillHtml(S.push.corps,c)},{pj:'moe+radar',file:true}))n++}
+   const c={...q,secteur:q.dc?'Datacenter':(q.secteur||''),poste:q.titre||''};if(inBoond(c)||socNoPush(c))continue;if(S.push.consigne&&!c.phraseCiblee)continue;if(add(c,'push',{subject:fillText(S.push.objet,c),html:fillHtml(S.push.corps,c)},{pj:c.plaquette?'plaquette:'+c.plaquette:'moe+radar',file:true}))n++}
   const counts={};for(const x of items)counts[x.kind]=(counts[x.kind]||0)+1;
   await dbRetry(()=>db.doc('auto/plan').set({at:new Date().toISOString(),statut:'pret',items,counts,bloqSoc:!!(BOOND&&BOOND.bloqSoc)}));
   if(force)toast('Prochaine vague recalculée : '+pl(items.length,'mail'));
@@ -2804,6 +2804,7 @@ async function start(session){if(STARTED)return;STARTED=true;
   references:()=>REFS_EQ.slice(),
   contact:email=>{const e=String(email||'').toLowerCase().trim(),c=allContacts().find(x=>String(x.email||'').toLowerCase().trim()===e);return c?JSON.parse(JSON.stringify(c)):null},
   contacts:()=>allContacts().map(c=>JSON.parse(JSON.stringify(c))),
+  a_personnaliser:n=>allContacts().filter(toPush).filter(c=>!c.phraseCiblee).sort((a,b)=>(a.ord??1e9)-(b.ord??1e9)||String(a.soc).localeCompare(String(b.soc))).slice(0,n||50).map(c=>JSON.parse(JSON.stringify(c))),
   marquer:async(email,fields)=>{const e=String(email||'').toLowerCase().trim(),c=allContacts().find(x=>String(x.email||'').toLowerCase().trim()===e);if(!c)throw new Error('Contact introuvable dans tes prospects : '+email);await patchContact(c,fields);return true},
   plan:async()=>{const t0=(window.__pm.doc('auto/plan')||{}).at||'';auPlan(true);for(let i=0;i<40;i++){await sleep(250);const p=window.__pm.doc('auto/plan');if(p&&p.at&&p.at!==t0)return p}return window.__pm.doc('auto/plan')},
   ajouter:async(list,source)=>{const IDX=index(),groups={};let n=0,deja=0;

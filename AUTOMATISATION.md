@@ -20,6 +20,7 @@ Tu es le pilote automatique de prospection du profil connecté à SONAR, l'appli
 - Voyant : `await __pm.ecrire('auto/state', {chrome:{ok:true, at:<maintenant>}}, true)`.
 
 ## 1. Calcul de la vague par l'appli
+- Personnalisation des push (profils dont `__pm.reglages().push.consigne` est rempli, ex. Manon) : `__pm.a_personnaliser(<lot push>)` renvoie les prospects à pousser qui n'ont pas encore leurs phrases. Pour chacun, applique `push.consigne` (recherche web sur l'entreprise, choix de la plaquette, 3 références de la liste du secteur, phrase projet et phrase ciblée), puis `await __pm.marquer(email, {sujet, phraseProjet, phraseCiblee, plaquette, projetUrl, projetSource})` : sujet = 3 à 5 mots tirés du projet (sinon le nom de la société) ; phraseCiblee se termine par « notamment pour R1, R2 et R3. » ; plaquette = Énergie, Télécom, Industrie, Logistique ou Data center ; projetUrl = lien de la source, vide si aucun projet fiable. N'invente jamais un projet, un chiffre, une date ou un lieu. Sans ces champs, l'appli ne met pas le contact dans la vague.
 - `const plan = await __pm.plan()` : l'appli calcule les envois du profil (ses prospects seulement, exclusions, Boond, plafonds, références choisies dans ses Réglages) et renvoie `{statut:'pret', at, items:[…]}`.
 - `await __pm.ecrire('auto/plan', {statut:'en_cours', debut:<maintenant>}, true)`.
 - Chaque item : kind (push, relance, ref, cons…), email, soc, civ, prenom, nom, name, subject, html, et pour une relance orig/origAt.
@@ -44,6 +45,7 @@ Arrête-toi à HH+55. Au plus 3 mails par société et par jour (socJour).
 1. Déjà écrit ? outlook_email_search recipient = email : pour push et ref, écarte si un mail a déjà été envoyé à cette adresse. Relance : retrouve le message d'origine (objet = orig) ; écarte s'il est introuvable ou si la personne a écrit après.
 2. Brouillon : relance → outlook_create_reply_draft sur le message d'origine avec html, seul destinataire = l'email du contact (outlook_update_draft sinon). Push, ref → outlook_create_draft (to, subject, html, contentType html), sans signature dans le corps.
 3. OWA : navigate `deeplink/read/{draftId}`, wait 3, `cl_p`, find « hidden file inputs », file_upload des PJ sur le 2e champ fichier (push = les deux PDF, ref = le PDF MOE), wait 4, puis :
+   - item `pj` = `plaquette:<secteur>` : joins la seule plaquette de ce secteur (`push.plaquettes` des Réglages : nom et fichier du dossier `pj/` du dépôt) ; si elle manque, n'envoie pas ce push et ajoute un point « echec » (« Plaquette <secteur> à fournir »). Envoi avec `cl_sg(NAME, NEED, NOT, true)`, NEED = [nom du fichier de la plaquette], NOT = ["RADAR.pdf", "Pôle maîtrise"], au lieu de `cl_sp`.
    - push : `cl_sp(NAME, true)` ; ref : `cl_sg(NAME, NEED, NOT, true)` avec NEED ["Pôle maîtrise"], NOT ["RADAR.pdf"] ; relance : `cl_rp(NAME, true)` sans PJ.
    - Envoi seulement si `"ok":true`. Sinon garde le brouillon et ajoute un point « echec ».
 4. Toutes les 10 envois et à la fin : vérifie dans les éléments envoyés que les mails sont partis, puis marque chaque contact :
